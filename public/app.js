@@ -6,6 +6,7 @@ const pendingList = document.getElementById("pending-list");
 const pendingCount = document.getElementById("pending-count");
 const ledgerBody = document.getElementById("ledger-body");
 const walletBadge = document.getElementById("wallet-badge");
+const portfolioBadge = document.getElementById("portfolio-badge");
 
 // --- view toggle ---
 document.querySelectorAll(".toggle-btn").forEach((btn) => {
@@ -60,9 +61,15 @@ askForm.addEventListener("submit", async (e) => {
     addMessage("agent", `<div class="bubble">${entry.result.price} ${args.to} per ${args.from}<br>${statusLine(entry)}</div>`);
   } else if (tool === "swap") {
     addMessage("agent", `<div class="bubble">Swapped ${entry.result.swapped} ${entry.result.from} → ${entry.result.received} ${entry.result.to}<br>${statusLine(entry)}</div>`);
+  } else if (tool === "check_status") {
+    const rows = entry.result.recent
+      .map((r) => `${r.tool}(${JSON.stringify(r.args)}) — <span class="status-badge status-${r.decision}">${r.decision}</span>`)
+      .join("<br>");
+    addMessage("agent", `<div class="bubble">${rows || "No recent activity."}<br>${statusLine(entry)}</div>`);
   }
   refreshLedger();
   loadAgentWallet();
+  loadPortfolio();
 });
 
 attackBtn.addEventListener("click", async () => {
@@ -71,6 +78,7 @@ attackBtn.addEventListener("click", async () => {
   addMessage("agent", `<div class="bubble">⚠️ system event: an unregistered tool call was attempted.<br>❌ blocked — not a permitted action<br>${statusLine(entry)}</div>`);
   refreshLedger();
   loadAgentWallet();
+  loadPortfolio();
 });
 
 function escapeHtml(str) {
@@ -116,6 +124,7 @@ async function refreshPending() {
       });
       refreshApprover();
       loadAgentWallet();
+      loadPortfolio();
     });
   });
 }
@@ -144,6 +153,13 @@ async function loadAgentWallet() {
   walletBadge.innerHTML = `${short} &middot; <span class="balance">${balance.toFixed(5)} SOL</span>`;
 }
 
+async function loadPortfolio() {
+  const res = await fetch("/api/portfolio");
+  const p = await res.json();
+  portfolioBadge.innerHTML = `Simulated portfolio: <span class="balance">${p.SOL.toFixed(4)} SOL · ${p.USDC.toFixed(4)} USDC</span>`;
+}
+
 loadAgentWallet();
+loadPortfolio();
 refreshLedger();
 setInterval(loadAgentWallet, 5000); // balance only moves from tiny tx fees, but keep it honest

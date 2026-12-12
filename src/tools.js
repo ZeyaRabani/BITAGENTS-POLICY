@@ -2,6 +2,9 @@
 // here, it can never be called, no matter what the AI layer asks for.
 // Prices and swap outcomes are real, live quotes from Jupiter's aggregator.
 import { getQuote } from "./jupiter.js";
+import { readFileSync, existsSync } from "fs";
+
+const LOG_PATH = new URL("../decision-log.json", import.meta.url);
 
 export const TIER_1_LIMIT_SOL = 1; // swaps at or above this need human approval
 
@@ -48,6 +51,21 @@ export const tools = {
         },
         required: ["amount", "from", "to"],
       },
+    },
+  },
+
+  check_status: {
+    // Tier 0 — just reading history back, no risk, always allowed.
+    tier: () => 0,
+    run: async () => {
+      const log = existsSync(LOG_PATH) ? JSON.parse(readFileSync(LOG_PATH, "utf8")) : [];
+      // Skip the check_status call about to be logged for this very request.
+      return { recent: log.slice(0, 5).map(({ tool, args, decision, timestamp }) => ({ tool, args, decision, timestamp })) };
+    },
+    schema: {
+      name: "check_status",
+      description: "Check the status of recent or pending requests, e.g. whether something was approved, rejected, or is still waiting.",
+      parameters: { type: "object", properties: {} },
     },
   },
 };
