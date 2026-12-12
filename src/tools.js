@@ -111,11 +111,16 @@ export const tools = {
     // check exists (the precondition below, enforced by the harness, not
     // by the UI).
     tier: () => 1,
+    selfRecords: true, // folds the harness's decision memo into this same purchase tx
     precondition: () => isLocationVerified(),
     preconditionMessage: () => "Location not verified (or verification expired) — buyer must verify residency first.",
-    run: async () => {
-      const { txSignature, explorerUrl } = await purchaseTicket({ priceSol: TICKET_PRICE_SOL });
-      return { price: TICKET_PRICE_SOL, ticketTxSignature: txSignature, ticketExplorerUrl: explorerUrl };
+    run: async (_args, recordMeta) => {
+      const result = { price: TICKET_PRICE_SOL };
+      const { txSignature, explorerUrl } = await purchaseTicket({
+        priceSol: TICKET_PRICE_SOL,
+        record: { ...recordMeta, result },
+      });
+      return { txSignature, explorerUrl, result };
     },
     schema: {
       name: "purchase_ticket",

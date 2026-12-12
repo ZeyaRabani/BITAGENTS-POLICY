@@ -259,6 +259,18 @@ main {
 .msg.agent .bubble { background: #15151a; border: 1px solid var(--border); }
 
 .bubble { display: inline-block; padding: 10px 14px; border-radius: 10px; font-size: 14px; line-height: 1.5; }
+.bubble-kicker {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+.bubble-confidential { border: 1px solid var(--purple) !important; background: rgba(255,107,61,0.08) !important; }
+.bubble-confidential .bubble-kicker { color: var(--purple); }
+.bubble-payment { border: 1px solid var(--green) !important; background: rgba(20,241,149,0.06) !important; }
+.bubble-payment .bubble-kicker { color: var(--green); }
 
 .translation {
   font-size: 12px;

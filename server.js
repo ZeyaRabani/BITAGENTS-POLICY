@@ -125,5 +125,22 @@ app.get("/api/confidential-space-evidence", (req, res) => {
   res.json(JSON.parse(readFileSync(EVIDENCE_PATH, "utf8")));
 });
 
+// Also for the "Confidential Space" tab — every real location check the
+// enclave has signed, one row per buyer, GPS never included (redacted at
+// the source — see tools.js's redactArgs for verify_location).
+app.get("/api/location-verifications", (req, res) => {
+  const log = existsSync(LOG_PATH) ? JSON.parse(readFileSync(LOG_PATH, "utf8")) : [];
+  const verifications = log
+    .filter((e) => e.tool === "verify_location")
+    .map((e) => ({
+      timestamp: e.timestamp,
+      verified: e.result?.verified,
+      enclavePublicKey: e.result?.enclaveAttestation?.enclavePublicKey,
+      txSignature: e.txSignature,
+      explorerUrl: e.explorerUrl,
+    }));
+  res.json(verifications);
+});
+
 const PORT = process.env.PORT || 4100;
 app.listen(PORT, () => console.log(`Agents Policy demo running at http://localhost:${PORT}`));

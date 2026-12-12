@@ -17,11 +17,27 @@ const COMPUTE_BUDGET_PROGRAM_ID = new PublicKey("ComputeBudget111111111111111111
 
 // The Memo program's compute cost scales with memo length; richer records
 // (e.g. a swap's own tx signature) can exceed the default 200k CU budget.
-function computeUnitLimitInstruction(units) {
+export function computeUnitLimitInstruction(units) {
   const data = Buffer.alloc(5);
   data.writeUInt8(2, 0); // SetComputeUnitLimit
   data.writeUInt32LE(units, 1);
   return new TransactionInstruction({ programId: COMPUTE_BUDGET_PROGRAM_ID, keys: [], data });
+}
+
+// Signs `record` and returns a Memo instruction carrying it — doesn't submit
+// anything. Lets a tool that already builds its own transaction (e.g. a real
+// SOL transfer) fold the harness's signed decision into THAT SAME transaction,
+// instead of publishing a second, separate "decision record" transaction.
+export function buildSignedMemoInstruction(record, keypair) {
+  const actionHash = createHash("sha256").update(JSON.stringify(record)).digest();
+  const sig = nacl.sign.detached(actionHash, keypair.secretKey);
+  const payload = { ...record, hash: actionHash.toString("hex"), sig: Buffer.from(sig).toString("hex") };
+  const instruction = new TransactionInstruction({
+    keys: [],
+    programId: MEMO_PROGRAM_ID,
+    data: Buffer.from(JSON.stringify(payload), "utf8"),
+  });
+  return { instruction, payload };
 }
 const WALLET_PATH = new URL("../devnet-wallet.json", import.meta.url);
 export const connection = new Connection("https://api.devnet.solana.com", "confirmed");
@@ -64,22 +80,7 @@ export async function getAgentBalance() {
 // Returns the real transaction signature and a link anyone can open to check it.
 export async function recordDecision(record) {
   const keypair = await getKeypair();
-
-  const actionHash = createHash("sha256").update(JSON.stringify(record)).digest();
-  const sig = nacl.sign.detached(actionHash, keypair.secretKey);
-
-  const payload = {
-    ...record,
-    hash: actionHash.toString("hex"),
-    sig: Buffer.from(sig).toString("hex"),
-  };
-
-  const memoText = JSON.stringify(payload);
-  const instruction = new TransactionInstruction({
-    keys: [],
-    programId: MEMO_PROGRAM_ID,
-    data: Buffer.from(memoText, "utf8"),
-  });
+  const { instruction, payload } = buildSignedMemoInstruction(record, keypair);
 
   const transaction = new Transaction().add(computeUnitLimitInstruction(400_000), instruction);
   transaction.feePayer = keypair.publicKey;

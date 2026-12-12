@@ -64,8 +64,21 @@ export async function handleRequest(toolName, args) {
   const tier = tool.tier(args);
 
   if (tier <= 1) {
-    const result = await tool.run(args);
     const decision = tier === 0 ? "AUTO_LOGGED" : "AUTO_APPROVED";
+
+    // A tool whose own run() already submits a real on-chain transaction
+    // (a purchase, a swap) can fold the harness's signed decision into
+    // THAT transaction instead of this function publishing a second,
+    // separate one — one action, one transaction, one proof to check.
+    if (tool.selfRecords) {
+      const recordMeta = { tool: toolName, args: redact(tool, args), tier, decision, timestamp: new Date().toISOString() };
+      const { txSignature, explorerUrl, result } = await tool.run(args, recordMeta);
+      const entry = { ...recordMeta, result, txSignature, explorerUrl, executed: true };
+      appendLocalLog(entry);
+      return entry;
+    }
+
+    const result = await tool.run(args);
     const record = { tool: toolName, args: redact(tool, args), tier, decision, result, timestamp: new Date().toISOString() };
     const { txSignature, explorerUrl } = await recordDecision(record);
     const entry = { ...record, txSignature, explorerUrl, executed: true };

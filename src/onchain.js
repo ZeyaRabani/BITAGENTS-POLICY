@@ -4,7 +4,7 @@
 // is still used for live market pricing, but nothing here is simulated.
 import { Keypair, PublicKey, Transaction, SystemProgram, sendAndConfirmTransaction } from "@solana/web3.js";
 import { readFileSync } from "fs";
-import { getKeypair, connection, withRetry } from "./ledger.js";
+import { getKeypair, connection, withRetry, buildSignedMemoInstruction, computeUnitLimitInstruction } from "./ledger.js";
 import { createMintToInstruction, createTransferCheckedInstruction } from "./splToken.js";
 
 const TREASURY_PATH = new URL("../treasury-wallet.json", import.meta.url);
@@ -59,22 +59,28 @@ export async function getAgentTokenBalance() {
 
 // Buyer pays `priceSol` real SOL to the treasury, and the treasury mints 1
 // real Ticket token (0 decimals — each unit is one ticket) back to the buyer.
-export async function purchaseTicket({ priceSol }) {
+// `record` (the harness's decision metadata) gets folded into THIS SAME
+// transaction as a signed memo, instead of publishing a second, separate
+// "decision record" transaction — one purchase, one link, one proof.
+export async function purchaseTicket({ priceSol, record }) {
   const agent = await getKeypair();
   const treasury = await getTreasury();
   const ticketMint = new PublicKey(tokenConfig.ticketMint);
   const agentTicketAta = new PublicKey(tokenConfig.agentTicketAta);
+  const { instruction: memoInstruction, payload } = buildSignedMemoInstruction(record, agent);
 
   const transaction = new Transaction().add(
+    computeUnitLimitInstruction(400_000),
     SystemProgram.transfer({ fromPubkey: agent.publicKey, toPubkey: treasury.publicKey, lamports: Math.round(priceSol * 1_000_000_000) }),
-    createMintToInstruction(ticketMint, agentTicketAta, treasury.publicKey, 1n)
+    createMintToInstruction(ticketMint, agentTicketAta, treasury.publicKey, 1n),
+    memoInstruction
   );
   transaction.feePayer = agent.publicKey;
   const { blockhash } = await withRetry(() => connection.getLatestBlockhash());
   transaction.recentBlockhash = blockhash;
 
   const txSignature = await withRetry(() => sendAndConfirmTransaction(connection, transaction, [agent, treasury]));
-  return { txSignature, explorerUrl: `https://explorer.solana.com/tx/${txSignature}?cluster=devnet` };
+  return { txSignature, explorerUrl: `https://explorer.solana.com/tx/${txSignature}?cluster=devnet`, payload };
 }
 
 export async function getAgentTicketBalance() {

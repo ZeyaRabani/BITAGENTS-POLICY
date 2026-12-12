@@ -61,6 +61,7 @@ async function loadConfidentialSpaceEvidence() {
     el.innerHTML = `<div class="verify-fail">No evidence captured yet.</div>`;
     return;
   }
+  loadLocationVerifications();
   const data = await res.json();
   const claims = data.attestationTokenClaims;
   el.innerHTML = `
@@ -71,6 +72,26 @@ async function loadConfidentialSpaceEvidence() {
     <div class="verify-row">Who was allowed to sign: only this one identity, and only because the above all checked out — <code>${claims.google_service_accounts[0]}</code></div>
     <div class="verify-row">The resulting signature, released only because every check above passed: <code>${data.signature.slice(0, 40)}…</code></div>
     <p class="hint" style="margin-top:14px">${escapeHtml(data.note)}</p>`;
+}
+
+async function loadLocationVerifications() {
+  const body = document.getElementById("verifications-body");
+  const res = await fetch("/api/location-verifications");
+  const rows = await res.json();
+  if (rows.length === 0) {
+    body.innerHTML = `<tr><td colspan="4" class="no-pending">No one has verified their location yet — click "Verify my location" in User view.</td></tr>`;
+    return;
+  }
+  body.innerHTML = rows
+    .map(
+      (r) => `<tr>
+        <td>${new Date(r.timestamp).toLocaleTimeString()}</td>
+        <td>${r.verified ? "✅ in the UK" : "❌ not in the UK"}</td>
+        <td><code>${r.enclavePublicKey ? r.enclavePublicKey.slice(0, 10) + "…" : "—"}</code></td>
+        <td><a class="tx-link" href="${r.explorerUrl}" target="_blank" rel="noopener">${r.txSignature.slice(0, 8)}… ↗</a></td>
+      </tr>`
+    )
+    .join("");
 }
 
 function addMessage(role, html) {
@@ -110,7 +131,7 @@ document.getElementById("verify-btn").addEventListener("click", () => {
 
 function renderVerifyResult(entry) {
   addMessage("agent", `<div class="translation">agent understood: verify_location(real GPS coordinates — not published)</div>`);
-  addMessage("agent", `<div class="bubble">${entry.result.verified ? "✅ Location verified — you can buy a ticket for the next 10 minutes." : "❌ Not verified — this event is UK residents only."}<br>${statusLine(entry)}</div>`);
+  addMessage("agent", `<div class="bubble bubble-confidential"><span class="bubble-kicker">🔐 Confidential compute check — signed by the enclave's own key</span>${entry.result.verified ? "✅ Location verified — you can buy a ticket for the next 10 minutes." : "❌ Not verified — this event is UK residents only."}<br>${statusLine(entry)}</div>`);
 }
 
 document.getElementById("buy-btn").addEventListener("click", async () => {
@@ -180,7 +201,7 @@ function renderEntry(tool, args, entry) {
   } else if (tool === "verify_location") {
     renderVerifyResult(entry);
   } else if (tool === "purchase_ticket") {
-    addMessage("agent", `<div class="bubble">🎟️ Bought a ticket for ${entry.result.price} SOL.<br>${statusLine(entry)}<br><a class="tx-link" href="${entry.result.ticketExplorerUrl}" target="_blank" rel="noopener">view ticket mint on-chain ↗</a></div>`);
+    addMessage("agent", `<div class="bubble bubble-payment"><span class="bubble-kicker">💰 Real payment — signed by the agent's wallet key</span>🎟️ Bought a ticket for ${entry.result.price} SOL.<br>${statusLine(entry)}</div>`);
   }
 }
 
