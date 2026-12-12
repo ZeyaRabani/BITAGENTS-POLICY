@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>Agents Policy</title>
+<title>TicketGate</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css" />
@@ -13,8 +13,8 @@
   <div class="brand">
     <span class="brand-mark"></span>
     <div>
-      <h1>Agents Policy</h1>
-      <p class="subtitle">Verifiable, policy-enforced AI agent actions on Solana</p>
+      <h1>TicketGate</h1>
+      <p class="subtitle">A verifiable AI agent that only sells tickets to buyers in the UK — and proves it, on Solana</p>
     </div>
   </div>
   <div class="topbar-right">
@@ -27,21 +27,25 @@
 </header>
 
 <section class="explainer">
-  <div class="tier tier-0"><span class="dot"></span> Just looking — no risk, happens instantly.</div>
-  <div class="tier tier-1"><span class="dot"></span> Small &amp; expected — happens instantly, but a receipt is written.</div>
-  <div class="tier tier-2"><span class="dot"></span> Big or unusual — the agent pauses and asks a human first.</div>
+  <div class="tier tier-0"><span class="dot"></span> Checking info — no risk, happens instantly.</div>
+  <div class="tier tier-1"><span class="dot"></span> Standard ticket — auto-executes once your location is verified.</div>
+  <div class="tier tier-2"><span class="dot"></span> VIP ticket — pauses for a human (anti-bot review) to approve.</div>
 </section>
 
 <main>
 
   <!-- USER VIEW -->
   <div id="view-user" class="view active">
+    <div class="event-card">
+      <strong>Nova Ridge — The Harbor Lights Tour</strong>
+      <span>Manchester Arena · UK residents only · Standard 10 devUSDC · VIP 50 devUSDC</span>
+    </div>
     <div class="console" id="console"></div>
     <form id="ask-form" class="ask-form">
-      <input id="ask-input" type="text" placeholder='Try: "what&#39;s SOL worth in USDC?" or "swap 0.5 SOL for USDC"' autocomplete="off" />
+      <input id="ask-input" type="text" placeholder='Try: "verify my location, I&#39;m in the UK" or "buy a standard ticket"' autocomplete="off" />
       <button type="submit">Send</button>
     </form>
-    <button id="attack-btn" class="attack-btn">⚠ simulate a rogue, unregistered tool call</button>
+    <button id="attack-btn" class="attack-btn">⚠ simulate a rogue, unregistered tool call (a bot bypassing the harness)</button>
   </div>
 
   <!-- APPROVER VIEW -->

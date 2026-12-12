@@ -56,3 +56,33 @@ export async function getAgentTokenBalance() {
   const { value } = await connection.getTokenAccountBalance(agentAta);
   return Number(value.uiAmount ?? 0);
 }
+
+// Buyer pays `price` devUSDC to the treasury, and the treasury mints 1 real
+// Ticket token (0 decimals — each unit is one ticket) back to the buyer.
+export async function purchaseTicket({ price }) {
+  const agent = await getKeypair();
+  const treasury = await getTreasury();
+  const mint = new PublicKey(tokenConfig.mint);
+  const agentAta = new PublicKey(tokenConfig.agentAta);
+  const treasuryAta = new PublicKey(tokenConfig.treasuryAta);
+  const ticketMint = new PublicKey(tokenConfig.ticketMint);
+  const agentTicketAta = new PublicKey(tokenConfig.agentTicketAta);
+
+  const transaction = new Transaction().add(
+    createTransferCheckedInstruction(agentAta, mint, treasuryAta, agent.publicKey, BigInt(Math.round(price * 10 ** tokenConfig.decimals)), tokenConfig.decimals),
+    createMintToInstruction(ticketMint, agentTicketAta, treasury.publicKey, 1n)
+  );
+  transaction.feePayer = agent.publicKey;
+  const { blockhash } = await connection.getLatestBlockhash();
+  transaction.recentBlockhash = blockhash;
+
+  const txSignature = await sendAndConfirmTransaction(connection, transaction, [agent, treasury]);
+  return { txSignature, explorerUrl: `https://explorer.solana.com/tx/${txSignature}?cluster=devnet` };
+}
+
+export async function getAgentTicketBalance() {
+  if (!tokenConfig.agentTicketAta) return 0;
+  const agentTicketAta = new PublicKey(tokenConfig.agentTicketAta);
+  const { value } = await connection.getTokenAccountBalance(agentTicketAta);
+  return Number(value.uiAmount ?? 0);
+}

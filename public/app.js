@@ -60,6 +60,8 @@ askForm.addEventListener("submit", async (e) => {
 
   if (entry.decision === "PENDING_APPROVAL") {
     addMessage("agent", `<div class="bubble">This exceeds the auto-approval limit — sending to the policy owner for approval.<br>${statusLine(entry)}</div>`);
+  } else if (entry.decision === "BLOCKED_PRECONDITION_FAILED") {
+    addMessage("agent", `<div class="bubble">⛔ ${escapeHtml(entry.reason || "A required condition wasn't met.")}<br>${statusLine(entry)}</div>`);
   } else if (tool === "get_price") {
     addMessage("agent", `<div class="bubble">${entry.result.price} ${args.to} per ${args.from}<br>${statusLine(entry)}</div>`);
   } else if (tool === "swap") {
@@ -69,6 +71,10 @@ askForm.addEventListener("submit", async (e) => {
       .map((r) => `${r.tool}(${JSON.stringify(r.args)}) — <span class="status-badge status-${r.decision}">${r.decision}</span>`)
       .join("<br>");
     addMessage("agent", `<div class="bubble">${rows || "No recent activity."}<br>${statusLine(entry)}</div>`);
+  } else if (tool === "verify_location") {
+    addMessage("agent", `<div class="bubble">${entry.result.verified ? "✅ Location verified — you can buy a ticket for the next 10 minutes." : "❌ Not verified — this event is UK residents only."}<br>${statusLine(entry)}</div>`);
+  } else if (tool === "purchase_ticket") {
+    addMessage("agent", `<div class="bubble">🎟️ Bought a ${entry.result.type} ticket for ${entry.result.price} devUSDC.<br>${statusLine(entry)}<br><a class="tx-link" href="${entry.result.ticketExplorerUrl}" target="_blank" rel="noopener">view ticket mint on-chain ↗</a></div>`);
   }
   refreshLedger();
   loadAgentWallet();
@@ -148,9 +154,9 @@ async function refreshLedger() {
 
 async function loadAgentWallet() {
   const res = await fetch("/api/agent");
-  const { pubkey, balance, usdcBalance } = await res.json();
+  const { pubkey, balance, usdcBalance, tickets } = await res.json();
   const short = `${pubkey.slice(0, 4)}…${pubkey.slice(-4)}`;
-  walletBadge.innerHTML = `${short} &middot; <span class="balance">${balance.toFixed(5)} SOL · ${usdcBalance.toFixed(4)} devUSDC</span>`;
+  walletBadge.innerHTML = `${short} &middot; <span class="balance">${balance.toFixed(5)} SOL · ${usdcBalance.toFixed(4)} devUSDC · ${tickets} 🎟️</span>`;
 }
 
 loadAgentWallet();

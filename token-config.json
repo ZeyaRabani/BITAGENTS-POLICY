@@ -2,5 +2,8 @@
   "mint": "HsGnBr5oQmF57pjy4mzJsbyrpGn2yFGZs6UPNKWd8KeT",
   "decimals": 6,
   "agentAta": "DNUphxGX93aa9HAKEP1mpzgiRw9NhNNHRVeVA2MHcobD",
-  "treasuryAta": "7fJigEQ4qYTbfHTR5FAxGMB4shZbecNmnzh9Gs9RjmT8"
+  "treasuryAta": "7fJigEQ4qYTbfHTR5FAxGMB4shZbecNmnzh9Gs9RjmT8",
+  "ticketMint": "E2mMu9nSPRHK9n6e1beuAEGPvamjNfrZeoeVdiRpLnqi",
+  "agentTicketAta": "BAyo79mUhJLwFk5TnLB1mvgwidf6tsvvD25mX4MDZbfn",
+  "treasuryTicketAta": "5Z14bQ4mW7PvWAH7AyvtCb7RRJyac28D79Wyi4nNCb4H"
 }

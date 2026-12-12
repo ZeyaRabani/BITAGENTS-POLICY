@@ -21,6 +21,11 @@ function appendLocalLog(entry) {
   log.unshift(entry);
   writeFileSync(LOG_PATH, JSON.stringify(log, null, 2));
 }
+// What a tool is called with isn't always safe to publish (e.g. a claimed
+// location) — redactArgs lets a tool say what goes in the signed record instead.
+function redact(tool, args) {
+  return tool?.redactArgs ? tool.redactArgs(args) : args;
+}
 
 // toolName/args are assumed already-structured (the AI translation layer's job,
 // built separately) — this function only ever enforces policy, never interprets intent.
@@ -41,12 +46,27 @@ export async function handleRequest(toolName, args) {
     return entry;
   }
 
+  if (tool.precondition && !(await tool.precondition(args))) {
+    const record = {
+      tool: toolName,
+      args: redact(tool, args),
+      tier: tool.tier(args),
+      decision: "BLOCKED_PRECONDITION_FAILED",
+      reason: tool.preconditionMessage?.(),
+      timestamp: new Date().toISOString(),
+    };
+    const { txSignature, explorerUrl } = await recordDecision(record);
+    const entry = { ...record, txSignature, explorerUrl, executed: false };
+    appendLocalLog(entry);
+    return entry;
+  }
+
   const tier = tool.tier(args);
 
   if (tier <= 1) {
     const result = await tool.run(args);
     const decision = tier === 0 ? "AUTO_LOGGED" : "AUTO_APPROVED";
-    const record = { tool: toolName, args, tier, decision, result, timestamp: new Date().toISOString() };
+    const record = { tool: toolName, args: redact(tool, args), tier, decision, result, timestamp: new Date().toISOString() };
     const { txSignature, explorerUrl } = await recordDecision(record);
     const entry = { ...record, txSignature, explorerUrl, executed: true };
     appendLocalLog(entry);
@@ -66,7 +86,7 @@ export async function handleRequest(toolName, args) {
   queue.push(pending);
   saveQueue(queue);
 
-  const record = { tool: toolName, args, tier, decision: "PENDING_APPROVAL", timestamp: pending.requestedAt };
+  const record = { tool: toolName, args: redact(tool, args), tier, decision: "PENDING_APPROVAL", timestamp: pending.requestedAt };
   const { txSignature, explorerUrl } = await recordDecision(record);
   appendLocalLog({ ...record, txSignature, explorerUrl, executed: false });
 
@@ -85,11 +105,13 @@ export async function resolvePending(id, approved) {
   queue.splice(idx, 1);
   saveQueue(queue);
 
+  const tool = tools[pending.tool];
+
   if (approved) {
-    const result = await tools[pending.tool].run(pending.args);
+    const result = await tool.run(pending.args);
     const record = {
       tool: pending.tool,
-      args: pending.args,
+      args: redact(tool, pending.args),
       tier: pending.tier,
       decision: "HUMAN_APPROVED",
       result,
@@ -103,7 +125,7 @@ export async function resolvePending(id, approved) {
 
   const record = {
     tool: pending.tool,
-    args: pending.args,
+    args: redact(tool, pending.args),
     tier: pending.tier,
     decision: "HUMAN_REJECTED",
     timestamp: new Date().toISOString(),

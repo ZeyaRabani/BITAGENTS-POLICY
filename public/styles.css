@@ -122,6 +122,20 @@ main {
 .view { display: none; }
 .view.active { display: block; }
 
+.event-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+.event-card strong { font-size: 14px; }
+.event-card span { color: var(--muted); }
+
 .console {
   background: var(--panel);
   border: 1px solid var(--border);
@@ -160,7 +174,7 @@ main {
 }
 .status-AUTO_LOGGED, .status-AUTO_APPROVED, .status-HUMAN_APPROVED { background: rgba(20,241,149,0.15); color: var(--green); }
 .status-PENDING_APPROVAL { background: rgba(255,178,36,0.15); color: var(--amber); }
-.status-BLOCKED_UNKNOWN_TOOL, .status-HUMAN_REJECTED { background: rgba(255,92,92,0.15); color: var(--red); }
+.status-BLOCKED_UNKNOWN_TOOL, .status-HUMAN_REJECTED, .status-BLOCKED_PRECONDITION_FAILED { background: rgba(255,92,92,0.15); color: var(--red); }
 
 .tx-link { color: var(--purple); font-size: 12px; text-decoration: none; }
 .tx-link:hover { text-decoration: underline; }

@@ -6,7 +6,7 @@ import { readFileSync, existsSync } from "fs";
 import { handleRequest, listPending, resolvePending } from "./src/policy.js";
 import { translate } from "./src/translate.js";
 import { getAgentPublicKey, getAgentBalance } from "./src/ledger.js";
-import { getAgentTokenBalance } from "./src/onchain.js";
+import { getAgentTokenBalance, getAgentTicketBalance } from "./src/onchain.js";
 
 const app = express();
 app.use(express.json());
@@ -15,8 +15,13 @@ app.use(express.static(new URL("./public", import.meta.url).pathname));
 const LOG_PATH = new URL("./decision-log.json", import.meta.url);
 
 app.get("/api/agent", async (req, res) => {
-  const [pubkey, balance, usdcBalance] = await Promise.all([getAgentPublicKey(), getAgentBalance(), getAgentTokenBalance()]);
-  res.json({ pubkey, balance, usdcBalance });
+  const [pubkey, balance, usdcBalance, tickets] = await Promise.all([
+    getAgentPublicKey(),
+    getAgentBalance(),
+    getAgentTokenBalance(),
+    getAgentTicketBalance(),
+  ]);
+  res.json({ pubkey, balance, usdcBalance, tickets });
 });
 
 app.get("/api/log", (req, res) => {

@@ -3,12 +3,15 @@
 // Prices are real, live quotes from Jupiter's aggregator; swaps really
 // execute on devnet (real SOL transfers, real devUSDC mint/transfer).
 import { getQuote } from "./jupiter.js";
-import { executeSwap } from "./onchain.js";
+import { executeSwap, purchaseTicket } from "./onchain.js";
+import { checkLocation, isLocationVerified } from "./location.js";
 import { readFileSync, existsSync } from "fs";
 
 const LOG_PATH = new URL("../decision-log.json", import.meta.url);
 
 export const TIER_1_LIMIT_SOL = 1; // swaps at or above this need human approval
+export const STANDARD_TICKET_PRICE = 10; // devUSDC
+export const VIP_TICKET_PRICE = 50; // devUSDC — requires human approval
 
 export const tools = {
   get_price: {
@@ -69,6 +72,48 @@ export const tools = {
       name: "check_status",
       description: "Check the status of recent or pending requests, e.g. whether something was approved, rejected, or is still waiting.",
       parameters: { type: "object", properties: {} },
+    },
+  },
+
+  verify_location: {
+    // Tier 0 — the "confidential" step. We have no real attested enclave
+    // available (see README), so this runs as plain server code — but the
+    // raw claim is never written to the signed record (see redactArgs
+    // below) or kept anywhere once the verdict is produced.
+    tier: () => 0,
+    run: async ({ claimed_country }) => ({ verified: checkLocation(claimed_country) }),
+    redactArgs: () => ({ claimed_country: "[not published]" }),
+    schema: {
+      name: "verify_location",
+      description: "Verify the buyer's location meets this event's UK-residency requirement, without exposing or storing where they actually are.",
+      parameters: {
+        type: "object",
+        properties: { claimed_country: { type: "string", description: "The country the buyer says they're in" } },
+        required: ["claimed_country"],
+      },
+    },
+  },
+
+  purchase_ticket: {
+    // Tier 1 for a standard ticket, Tier 2 (human approval) for VIP.
+    // Also gated by a precondition: no execution without a fresh, verified
+    // location check — see policy.js.
+    tier: ({ type }) => (type === "vip" ? 2 : 1),
+    precondition: () => isLocationVerified(),
+    preconditionMessage: () => "Location not verified (or verification expired) — buyer must verify residency first.",
+    run: async ({ type }) => {
+      const price = type === "vip" ? VIP_TICKET_PRICE : STANDARD_TICKET_PRICE;
+      const { txSignature, explorerUrl } = await purchaseTicket({ price });
+      return { type, price, ticketTxSignature: txSignature, ticketExplorerUrl: explorerUrl };
+    },
+    schema: {
+      name: "purchase_ticket",
+      description: "Buy a ticket for the event. 'standard' auto-executes once location is verified; 'vip' additionally requires human approval.",
+      parameters: {
+        type: "object",
+        properties: { type: { type: "string", enum: ["standard", "vip"], description: "Ticket type" } },
+        required: ["type"],
+      },
     },
   },
 };
