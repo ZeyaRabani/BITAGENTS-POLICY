@@ -2,6 +2,8 @@
 
 **Track 3 — Verifiable AI Agents, powered by Solana.** ComputeWorks Hackathon, Dec 12 2026.
 
+**Demo video:** [Loom walkthrough](https://www.loom.com/share/fbf4ed5712b148329a5f50a55ec6bebd)
+
 > You can let an AI agent act on sensitive information and real money, and still prove —
 > to a total stranger, with zero trust in you — exactly what it did and didn't do.
 
