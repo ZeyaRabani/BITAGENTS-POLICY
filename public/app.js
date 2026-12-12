@@ -116,7 +116,7 @@ document.getElementById("buy-btn").addEventListener("click", async () => {
   }
   renderEntry("purchase_ticket", {}, data.entry);
   refreshLedger();
-  loadAgentWallet();
+  loadAgentWallet(true);
 });
 
 function statusLine(entry) {
@@ -149,7 +149,7 @@ askForm.addEventListener("submit", async (e) => {
 
   renderEntry(data.translated.tool, data.translated.args, data.entry);
   refreshLedger();
-  loadAgentWallet();
+  loadAgentWallet(true);
 });
 
 function renderEntry(tool, args, entry) {
@@ -182,7 +182,7 @@ attackBtn.addEventListener("click", async () => {
   const { entry } = await res.json();
   addMessage("agent", `<div class="bubble">⚠️ system event: an unregistered tool call was attempted.<br>❌ blocked — not a permitted action<br>${statusLine(entry)}</div>`);
   refreshLedger();
-  loadAgentWallet();
+  loadAgentWallet(true);
 });
 
 function escapeHtml(str) {
@@ -227,7 +227,7 @@ async function refreshPending() {
         body: JSON.stringify({ id: btn.dataset.id, approved: btn.dataset.approve === "true" }),
       });
       refreshApprover();
-      loadAgentWallet();
+      loadAgentWallet(true);
     });
   });
 }
@@ -249,13 +249,13 @@ async function refreshLedger() {
   }
 }
 
-async function loadAgentWallet() {
-  const res = await fetch("/api/agent");
+async function loadAgentWallet(fresh = false) {
+  const res = await fetch(fresh ? "/api/agent?fresh=1" : "/api/agent");
   const { pubkey, balance, usdcBalance, tickets } = await res.json();
   const short = `${pubkey.slice(0, 4)}…${pubkey.slice(-4)}`;
   walletBadge.innerHTML = `${short} &middot; <span class="balance">${balance.toFixed(5)} SOL · ${usdcBalance.toFixed(4)} devUSDC · ${tickets} 🎟️</span>`;
 }
 
-loadAgentWallet();
+loadAgentWallet(true);
 refreshLedger();
-setInterval(loadAgentWallet, 5000); // balance only moves from tiny tx fees, but keep it honest
+setInterval(loadAgentWallet, 20000); // slower to avoid devnet's public RPC rate limit (429s)

@@ -26,6 +26,20 @@ function computeUnitLimitInstruction(units) {
 const WALLET_PATH = new URL("../devnet-wallet.json", import.meta.url);
 export const connection = new Connection("https://api.devnet.solana.com", "confirmed");
 
+// Devnet's public RPC rate-limits hard under repeated testing. Retry 429s
+// with backoff instead of failing the whole user action outright.
+export async function withRetry(fn, retries = 4) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      const isRateLimit = /429|Too Many Requests/i.test(err.message || "");
+      if (!isRateLimit || attempt >= retries) throw err;
+      await new Promise((r) => setTimeout(r, 500 * 2 ** attempt));
+    }
+  }
+}
+
 let keypairPromise;
 export function getKeypair() {
   if (!keypairPromise) {
@@ -42,7 +56,7 @@ export async function getAgentPublicKey() {
 
 export async function getAgentBalance() {
   const keypair = await getKeypair();
-  const lamports = await connection.getBalance(keypair.publicKey);
+  const lamports = await withRetry(() => connection.getBalance(keypair.publicKey));
   return Number(lamports) / 1_000_000_000;
 }
 
@@ -69,10 +83,10 @@ export async function recordDecision(record) {
 
   const transaction = new Transaction().add(computeUnitLimitInstruction(400_000), instruction);
   transaction.feePayer = keypair.publicKey;
-  const { blockhash } = await connection.getLatestBlockhash();
+  const { blockhash } = await withRetry(() => connection.getLatestBlockhash());
   transaction.recentBlockhash = blockhash;
 
-  const txSignature = await sendAndConfirmTransaction(connection, transaction, [keypair]);
+  const txSignature = await withRetry(() => sendAndConfirmTransaction(connection, transaction, [keypair]));
 
   return {
     txSignature,

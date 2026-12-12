@@ -1,5 +1,40 @@
 [
   {
+    "tool": "purchase_ticket",
+    "args": {},
+    "tier": 1,
+    "decision": "AUTO_APPROVED",
+    "result": {
+      "price": 0.01,
+      "ticketTxSignature": "4fa8wz3cukaaj364D46sgRqSGo6kveR6xJEJH2Too5K8qWuYPFbf74KvxdrZtVwtB4DVvvib4vaLh2XcUAta4nt5",
+      "ticketExplorerUrl": "https://explorer.solana.com/tx/4fa8wz3cukaaj364D46sgRqSGo6kveR6xJEJH2Too5K8qWuYPFbf74KvxdrZtVwtB4DVvvib4vaLh2XcUAta4nt5?cluster=devnet"
+    },
+    "timestamp": "2026-12-12T15:56:19.901Z",
+    "txSignature": "4fGj7TjaURkVDtnpw39s5BmotPv3aMrVc1vZMt7P499Pfs3DQMswubikJrjhUVVxnthYWVz49NxfNVuLGfqKjg97",
+    "explorerUrl": "https://explorer.solana.com/tx/4fGj7TjaURkVDtnpw39s5BmotPv3aMrVc1vZMt7P499Pfs3DQMswubikJrjhUVVxnthYWVz49NxfNVuLGfqKjg97?cluster=devnet",
+    "executed": true
+  },
+  {
+    "tool": "verify_location",
+    "args": {
+      "lat": "[not published]",
+      "lng": "[not published]"
+    },
+    "tier": 0,
+    "decision": "AUTO_LOGGED",
+    "result": {
+      "verified": true,
+      "enclaveAttestation": {
+        "enclavePublicKey": "4372a76b0348b337322fd567b62a8f699393d51afacb88527fde131952e39e52",
+        "signature": "3bb7dd28266e2c865409d9acd1a40942c095078a1843d95bf4eb1459c734cfe6db5ed34124126ba0a396035661d951282639230e1d1828361a0247a947db2206"
+      }
+    },
+    "timestamp": "2026-12-12T15:56:14.303Z",
+    "txSignature": "Bk3dAwg2PuFxKAzL4rAiu6PEHSeSzCucxx7QEU8yoJzo5mYN1p7w1fweaF9E71JaAqZDDgrPFoXhuxAC9BwzrmY",
+    "explorerUrl": "https://explorer.solana.com/tx/Bk3dAwg2PuFxKAzL4rAiu6PEHSeSzCucxx7QEU8yoJzo5mYN1p7w1fweaF9E71JaAqZDDgrPFoXhuxAC9BwzrmY?cluster=devnet",
+    "executed": true
+  },
+  {
     "tool": "withdraw_to_unknown_wallet",
     "args": {
       "amount": 10

@@ -17,14 +17,22 @@ app.use(express.static(new URL("./public", import.meta.url).pathname));
 
 const LOG_PATH = new URL("./decision-log.json", import.meta.url);
 
+// Cached briefly so rapid polling (or several open tabs) doesn't each fire
+// 3 fresh RPC calls at devnet's public endpoint, which rate-limits hard.
+let agentCache = null;
+const AGENT_CACHE_MS = 10_000;
 app.get("/api/agent", async (req, res) => {
+  if (!req.query.fresh && agentCache && Date.now() - agentCache.at < AGENT_CACHE_MS) {
+    return res.json(agentCache.data);
+  }
   const [pubkey, balance, usdcBalance, tickets] = await Promise.all([
     getAgentPublicKey(),
     getAgentBalance(),
     getAgentTokenBalance(),
     getAgentTicketBalance(),
   ]);
-  res.json({ pubkey, balance, usdcBalance, tickets });
+  agentCache = { at: Date.now(), data: { pubkey, balance, usdcBalance, tickets } };
+  res.json(agentCache.data);
 });
 
 app.get("/api/log", (req, res) => {

@@ -3,11 +3,12 @@
 import { Connection, PublicKey } from "@solana/web3.js";
 import { createHash } from "crypto";
 import nacl from "tweetnacl";
+import { withRetry } from "./ledger.js";
 
 const connection = new Connection("https://api.devnet.solana.com", "confirmed");
 
 export async function verifyRecord(txSignature, agentPubkey) {
-  const tx = await connection.getTransaction(txSignature, { maxSupportedTransactionVersion: 0 });
+  const tx = await withRetry(() => connection.getTransaction(txSignature, { maxSupportedTransactionVersion: 0 }));
   if (!tx) throw new Error("Transaction not found on devnet.");
 
   const memoLog = tx.meta.logMessages.find((l) => l.includes("Memo (len"));

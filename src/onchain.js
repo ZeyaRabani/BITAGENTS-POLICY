@@ -4,7 +4,7 @@
 // is still used for live market pricing, but nothing here is simulated.
 import { Keypair, PublicKey, Transaction, SystemProgram, sendAndConfirmTransaction } from "@solana/web3.js";
 import { readFileSync } from "fs";
-import { getKeypair, connection } from "./ledger.js";
+import { getKeypair, connection, withRetry } from "./ledger.js";
 import { createMintToInstruction, createTransferCheckedInstruction } from "./splToken.js";
 
 const TREASURY_PATH = new URL("../treasury-wallet.json", import.meta.url);
@@ -44,16 +44,16 @@ export async function executeSwap({ amount, from, to, receivedAmount }) {
 
   const transaction = new Transaction().add(...instructions);
   transaction.feePayer = agent.publicKey;
-  const { blockhash } = await connection.getLatestBlockhash();
+  const { blockhash } = await withRetry(() => connection.getLatestBlockhash());
   transaction.recentBlockhash = blockhash;
 
-  const txSignature = await sendAndConfirmTransaction(connection, transaction, [agent, treasury]);
+  const txSignature = await withRetry(() => sendAndConfirmTransaction(connection, transaction, [agent, treasury]));
   return { txSignature, explorerUrl: `https://explorer.solana.com/tx/${txSignature}?cluster=devnet` };
 }
 
 export async function getAgentTokenBalance() {
   const agentAta = new PublicKey(tokenConfig.agentAta);
-  const { value } = await connection.getTokenAccountBalance(agentAta);
+  const { value } = await withRetry(() => connection.getTokenAccountBalance(agentAta));
   return Number(value.uiAmount ?? 0);
 }
 
@@ -70,16 +70,16 @@ export async function purchaseTicket({ priceSol }) {
     createMintToInstruction(ticketMint, agentTicketAta, treasury.publicKey, 1n)
   );
   transaction.feePayer = agent.publicKey;
-  const { blockhash } = await connection.getLatestBlockhash();
+  const { blockhash } = await withRetry(() => connection.getLatestBlockhash());
   transaction.recentBlockhash = blockhash;
 
-  const txSignature = await sendAndConfirmTransaction(connection, transaction, [agent, treasury]);
+  const txSignature = await withRetry(() => sendAndConfirmTransaction(connection, transaction, [agent, treasury]));
   return { txSignature, explorerUrl: `https://explorer.solana.com/tx/${txSignature}?cluster=devnet` };
 }
 
 export async function getAgentTicketBalance() {
   if (!tokenConfig.agentTicketAta) return 0;
   const agentTicketAta = new PublicKey(tokenConfig.agentTicketAta);
-  const { value } = await connection.getTokenAccountBalance(agentTicketAta);
+  const { value } = await withRetry(() => connection.getTokenAccountBalance(agentTicketAta));
   return Number(value.uiAmount ?? 0);
 }
