@@ -7,6 +7,9 @@ import { handleRequest, listPending, resolvePending } from "./src/policy.js";
 import { translate } from "./src/translate.js";
 import { getAgentPublicKey, getAgentBalance } from "./src/ledger.js";
 import { getAgentTokenBalance, getAgentTicketBalance } from "./src/onchain.js";
+import { verifyRecord } from "./src/verifyRecord.js";
+
+const EVIDENCE_PATH = new URL("./gcp-confidential-space-evidence.json", import.meta.url);
 
 const app = express();
 app.use(express.json());
@@ -88,6 +91,30 @@ app.post("/api/resolve", async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
+});
+
+// Powers the "Independent verify" tab — re-derives everything from devnet
+// itself (not this server's own files), exactly like scripts/verify.js.
+app.post("/api/verify-tx", async (req, res) => {
+  try {
+    let { txSignature } = req.body;
+    if (!txSignature) {
+      const log = existsSync(LOG_PATH) ? JSON.parse(readFileSync(LOG_PATH, "utf8")) : [];
+      txSignature = log[0]?.txSignature;
+      if (!txSignature) throw new Error("No ledger entries yet to verify.");
+    }
+    const pubkey = await getAgentPublicKey();
+    const result = await verifyRecord(txSignature, pubkey);
+    res.json({ txSignature, ...result });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Powers the "Confidential Space" tab — the real, captured GCP result.
+app.get("/api/confidential-space-evidence", (req, res) => {
+  if (!existsSync(EVIDENCE_PATH)) return res.status(404).json({ error: "No evidence file yet." });
+  res.json(JSON.parse(readFileSync(EVIDENCE_PATH, "utf8")));
 });
 
 const PORT = process.env.PORT || 4100;

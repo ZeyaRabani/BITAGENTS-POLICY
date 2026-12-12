@@ -1,5 +1,45 @@
 [
   {
+    "tool": "verify_location",
+    "args": {
+      "lat": "[not published]",
+      "lng": "[not published]"
+    },
+    "tier": 0,
+    "decision": "AUTO_LOGGED",
+    "result": {
+      "verified": true,
+      "enclaveAttestation": {
+        "enclavePublicKey": "4372a76b0348b337322fd567b62a8f699393d51afacb88527fde131952e39e52",
+        "signature": "eb3fa37bbcd296d99981713889e3b7a436933d653cf23203cfe727cb16bce02a1387512c32a237f21ec141452e729543ce247c274fe51a5f5a9f4c921f0aa801"
+      }
+    },
+    "timestamp": "2026-12-12T15:35:18.133Z",
+    "txSignature": "FwXCTEs7HuRdL6FYcSMXEYuY7MyeFLSQf6KR5S9ayF9YataTKkbciXahRUNFqcSpqDug93j75pHPU2b85NzLDYe",
+    "explorerUrl": "https://explorer.solana.com/tx/FwXCTEs7HuRdL6FYcSMXEYuY7MyeFLSQf6KR5S9ayF9YataTKkbciXahRUNFqcSpqDug93j75pHPU2b85NzLDYe?cluster=devnet",
+    "executed": true
+  },
+  {
+    "tool": "verify_location",
+    "args": {
+      "lat": "[not published]",
+      "lng": "[not published]"
+    },
+    "tier": 0,
+    "decision": "AUTO_LOGGED",
+    "result": {
+      "verified": true,
+      "enclaveAttestation": {
+        "enclavePublicKey": "4372a76b0348b337322fd567b62a8f699393d51afacb88527fde131952e39e52",
+        "signature": "bf98d359a0861c9efaea377d63ee26a42814b3f0d9c340b2c335446949f4356deccb7b2526df027748bdc15b4b9d695c8f1dedfdf8cf7971619c94edac9c3701"
+      }
+    },
+    "timestamp": "2026-12-12T15:35:14.726Z",
+    "txSignature": "5kYVtsPmP8pJZHJR8sXEBntykL7xgEjUNfGYnZdzgZ1pk4KKJwa8fA3TDxZcZzJ2thzfokDVmDRLXFHis5TwAdXh",
+    "explorerUrl": "https://explorer.solana.com/tx/5kYVtsPmP8pJZHJR8sXEBntykL7xgEjUNfGYnZdzgZ1pk4KKJwa8fA3TDxZcZzJ2thzfokDVmDRLXFHis5TwAdXh?cluster=devnet",
+    "executed": true
+  },
+  {
     "tool": "check_status",
     "args": {},
     "tier": 0,

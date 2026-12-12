@@ -10,7 +10,7 @@ import { readFileSync, existsSync } from "fs";
 const LOG_PATH = new URL("../decision-log.json", import.meta.url);
 
 export const TIER_1_LIMIT_SOL = 1; // swaps at or above this need human approval
-export const TICKET_PRICE_SOL = 1; // flat price, one ticket type
+export const TICKET_PRICE_SOL = 0.01; // flat price, one ticket type
 
 export const tools = {
   get_price: {

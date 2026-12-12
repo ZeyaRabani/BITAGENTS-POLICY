@@ -16,7 +16,7 @@ VPN can spoof), without ever publishing *where* they actually are.
 - Click **Verify my location** → the browser's real Geolocation API supplies GPS
   coordinates, checked against the UK's bounds inside an isolated signing boundary. Only
   the yes/no verdict is ever published or logged — the coordinates themselves never are.
-- Click **Buy ticket (1 SOL)** → auto-executes, but **only** if location was verified in
+- Click **Buy ticket (0.01 SOL)** → auto-executes, but **only** if location was verified in
   the last 10 minutes — otherwise the harness blocks it outright, signed and logged, same
   as any other refused action.
 - The **"simulate a rogue, unregistered tool call"** button shows a second, distinct kind
@@ -35,7 +35,7 @@ VPN can spoof), without ever publishing *where* they actually are.
   |                                     stored or published, only the verdict is
   |
   +-- Tier 1, purchase_ticket, gated -> BLOCKED if not verified; else signed + logged,
-  |                                     1 SOL transferred, 1 Ticket token minted
+  |                                     0.01 SOL transferred, 1 Ticket token minted
   |
   +-- unregistered tool call ---------> rejected outright, before tiering even runs
   |
@@ -132,7 +132,7 @@ that the harder, hardware-backed version is real and already working, not just a
 - **Translation** — Gemini (`gemini-3.8-flash`), function-calling only, no policy knowledge.
 - **Location gating** — a real precondition enforced by the harness, not a UI nicety: an
   unverified purchase is genuinely refused and signed as blocked, every time.
-- **Ticket purchases actually execute on devnet** — a buyer's real SOL (1 SOL per ticket)
+- **Ticket purchases actually execute on devnet** — a buyer's real SOL (0.01 SOL per ticket)
   is really transferred to a treasury wallet, and a real **Ticket** SPL token is really
   minted back to them. Both balances are read live from the chain, nothing bookkept
   locally.

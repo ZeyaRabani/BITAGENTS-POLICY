@@ -15,8 +15,56 @@ document.querySelectorAll(".toggle-btn").forEach((btn) => {
     btn.classList.add("active");
     document.getElementById(`view-${btn.dataset.view}`).classList.add("active");
     if (btn.dataset.view === "approver") refreshApprover();
+    if (btn.dataset.view === "confidential") loadConfidentialSpaceEvidence();
   });
 });
+
+// --- independent verify tab ---
+const verifyForm = document.getElementById("verify-form");
+const verifyInput = document.getElementById("verify-input");
+const verifyResultEl = document.getElementById("verify-result");
+
+verifyForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  verifyResultEl.innerHTML = `<div class="verify-loading">Fetching the transaction from devnet and re-checking the signature…</div>`;
+  const res = await fetch("/api/verify-tx", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ txSignature: verifyInput.value.trim() || undefined }),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    verifyResultEl.innerHTML = `<div class="verify-fail">⚠️ ${escapeHtml(data.error)}</div>`;
+    return;
+  }
+  verifyResultEl.innerHTML = `
+    <div class="verify-row"><a class="tx-link" href="https://explorer.solana.com/tx/${data.txSignature}?cluster=devnet" target="_blank" rel="noopener">${data.txSignature}</a></div>
+    <div class="verify-row">${data.hashMatches ? "✅" : "❌"} hash matches the record contents</div>
+    <div class="verify-row">${data.sigValid ? "✅" : "❌"} signature valid for this agent's known public key</div>
+    <div class="verify-row verify-verdict ${data.verified ? "pass" : "fail"}">${data.verified ? "VERIFIED — authentic and untampered." : "FAILED — do not trust this record."}</div>
+    <pre class="verify-json">${escapeHtml(JSON.stringify(data.record, null, 2))}</pre>`;
+});
+
+// --- confidential space tab ---
+async function loadConfidentialSpaceEvidence() {
+  const el = document.getElementById("confidential-result");
+  const res = await fetch("/api/confidential-space-evidence");
+  if (!res.ok) {
+    el.innerHTML = `<div class="verify-fail">No evidence captured yet.</div>`;
+    return;
+  }
+  const data = await res.json();
+  const claims = data.attestationTokenClaims;
+  el.innerHTML = `
+    <div class="verify-row verify-verdict ${data.verified ? "pass" : "fail"}">${data.verified ? "✅ Verified by a real AMD SEV Confidential VM" : "❌ not verified"}</div>
+    <div class="verify-row">Hardware model: <strong>${claims.hwmodel}</strong></div>
+    <div class="verify-row">Confidential Space software: <strong>${claims.swname}</strong></div>
+    <div class="verify-row">Secure boot: <strong>${claims.secboot}</strong></div>
+    <div class="verify-row">Container image digest (must match ours exactly): <code>${claims.image_digest}</code></div>
+    <div class="verify-row">Service account identity: <code>${claims.google_service_accounts[0]}</code></div>
+    <div class="verify-row">KMS signature (only released because the attestation checked out): <code>${data.signature}</code></div>
+    <p class="hint" style="margin-top:14px">${escapeHtml(data.note)}</p>`;
+}
 
 function addMessage(role, html) {
   consoleEl.querySelector(".console-empty")?.remove();

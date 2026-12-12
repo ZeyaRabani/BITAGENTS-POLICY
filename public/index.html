@@ -22,6 +22,8 @@
     <div class="view-toggle" role="tablist">
       <button class="toggle-btn active" data-view="user">👤 User view</button>
       <button class="toggle-btn" data-view="approver">🛡️ Approver view</button>
+      <button class="toggle-btn" data-view="independent">🔍 Independent verify</button>
+      <button class="toggle-btn" data-view="confidential">🔒 Confidential Space</button>
     </div>
   </div>
 </header>
@@ -43,10 +45,10 @@
         <div class="event-card-body">
           <div class="event-card-kicker">once in a lifetime &middot; UK residents only</div>
           <h3>Nova Ridge — Final Show, Ever</h3>
-          <div class="event-card-meta">Wembley Stadium, London &middot; 20 Jun 2027 &middot; 1 SOL</div>
+          <div class="event-card-meta">Wembley Stadium, London &middot; 20 Jun 2027 &middot; 0.01 SOL</div>
           <div class="buy-row">
             <button id="verify-btn" class="buy-btn verify-btn">📍 Verify my location</button>
-            <button id="buy-btn" class="buy-btn standard-btn">🎫 Buy ticket — 1 SOL</button>
+            <button id="buy-btn" class="buy-btn standard-btn">🎫 Buy ticket — 0.01 SOL</button>
           </div>
         </div>
       </div>
@@ -86,6 +88,28 @@
       </thead>
       <tbody id="ledger-body"></tbody>
     </table>
+  </div>
+
+  <!-- INDEPENDENT VERIFY VIEW -->
+  <div id="view-independent" class="view">
+    <div class="panel-header">
+      <h2>Independent verification</h2>
+      <p class="hint">This re-checks a record straight from devnet itself — no trust in this app's server, database, or anything it tells you. Same code as <code>scripts/verify.js</code>, run here for convenience.</p>
+    </div>
+    <form id="verify-form" class="verify-form">
+      <input id="verify-input" type="text" placeholder="Paste a transaction signature, or leave blank for the most recent" autocomplete="off" />
+      <button type="submit">Verify independently</button>
+    </form>
+    <div id="verify-result" class="verify-result"></div>
+  </div>
+
+  <!-- CONFIDENTIAL SPACE VIEW -->
+  <div id="view-confidential" class="view">
+    <div class="panel-header">
+      <h2>Real hardware-attested confidential compute</h2>
+      <p class="hint">The live demo runs a simulated enclave boundary (fast, free, no cloud dependency). We also deployed this for real on GCP Confidential Space to prove the harder, hardware-backed version genuinely works.</p>
+    </div>
+    <div id="confidential-result" class="verify-result">Loading…</div>
   </div>
 
 </main>
