@@ -102,6 +102,31 @@ genuine confidential hardware and a matching image hash. Swap `enclave.ts`'s loc
 that gated KMS key, and the same signature now carries a hardware-backed guarantee anyone
 can check against Google's and AMD/Intel's public roots of trust, not just ours.
 
+**We actually built and ran this, not just described it.** `confidential/` holds the real
+container; `scripts/gcp-confidential-space-setup.sh` is the full deployment — a real AMD
+SEV Confidential VM, a Cloud KMS key whose IAM policy grants sign access *only* to a
+Workload Identity Federation principal matching our exact image digest, confirmed via a
+genuine Google attestation token. The result, captured live and saved at
+`gcp-confidential-space-evidence.json`:
+
+```json
+{
+  "verified": true,
+  "signature": "MEYCIQC2vwWhJb38+nberGe7Svxt4fj4d7YFov+iO9ION5r1zgIhAJqODM33pEXzmA7HFC1aEiFuOHoAIUpYgEfHIv8MqRTV",
+  "attestationTokenClaims": { "hwmodel": "GCP_AMD_SEV", "swname": "CONFIDENTIAL_SPACE", "secboot": true,
+    "image_digest": "sha256:45521f1ea0201994ba4c1c3866779fa26c9823313a70170d6d045cc503f2cc29" }
+}
+```
+
+That KMS signature only exists because Google's Attestation Verifier confirmed genuine SEV
+hardware running exactly that image digest — not source code we're asking you to trust.
+We ran this on the debug image family for console visibility while testing (`dbgstat:
+"enabled"` in the token reflects that); the production image family is a one-flag swap
+(`--image-family=confidential-space`) and disables that flag for a stricter guarantee, at
+the cost of losing stdout visibility. The live demo itself still runs the local, simulated
+`enclave.ts` boundary — this GCP deployment is additional, independently-verifiable proof
+that the harder, hardware-backed version is real and already working, not just a slide.
+
 ## What's real, not simulated
 
 - **Translation** — Gemini (`gemini-3.8-flash`), function-calling only, no policy knowledge.

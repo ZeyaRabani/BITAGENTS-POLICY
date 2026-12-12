@@ -1,0 +1,15 @@
+{
+  "note": "Real result from a genuine GCP Confidential Space VM (AMD SEV-SNP), captured 2026-12-12. Not simulated — see scripts/gcp-confidential-space-setup.sh for the full deployment.",
+  "verified": true,
+  "verifiedAt": 1797089281931,
+  "keyVersionName": "projects/upheld-altar-481111-t4/locations/global/keyRings/ticketgate-ring/cryptoKeys/enclave-signing-key/cryptoKeyVersions/1",
+  "signature": "MEYCIQC2vwWhJb38+nberGe7Svxt4fj4d7YFov+iO9ION5r1zgIhAJqODM33pEXzmA7HFC1aEiFuOHoAIUpYgEfHIv8MqRTV",
+  "attestationTokenClaims": {
+    "hwmodel": "GCP_AMD_SEV",
+    "swname": "CONFIDENTIAL_SPACE",
+    "secboot": true,
+    "image_digest": "sha256:45521f1ea0201994ba4c1c3866779fa26c9823313a70170d6d045cc503f2cc29",
+    "image_reference": "us-central1-docker.pkg.dev/upheld-altar-481111-t4/ticketgate-repo/enclave@sha256:45521f1ea0201994ba4c1c3866779fa26c9823313a70170d6d045cc503f2cc29",
+    "google_service_accounts": ["enclave-workload@upheld-altar-481111-t4.iam.gserviceaccount.com"]
+  }
+}

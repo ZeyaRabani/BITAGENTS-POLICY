@@ -1,5 +1,72 @@
 [
   {
+    "tool": "check_status",
+    "args": {},
+    "tier": 0,
+    "decision": "AUTO_LOGGED",
+    "result": {
+      "recent": [
+        {
+          "tool": "purchase_ticket",
+          "args": {},
+          "decision": "AUTO_APPROVED",
+          "timestamp": "2026-12-12T15:26:04.104Z"
+        },
+        {
+          "tool": "withdraw_to_unknown_wallet",
+          "args": {
+            "amount": 10
+          },
+          "decision": "BLOCKED_UNKNOWN_TOOL",
+          "timestamp": "2026-12-12T15:19:40.987Z"
+        },
+        {
+          "tool": "purchase_ticket",
+          "args": {},
+          "decision": "AUTO_APPROVED",
+          "timestamp": "2026-12-12T15:19:30.938Z"
+        },
+        {
+          "tool": "verify_location",
+          "args": {
+            "lat": "[not published]",
+            "lng": "[not published]"
+          },
+          "decision": "AUTO_LOGGED",
+          "timestamp": "2026-12-12T15:19:23.886Z"
+        },
+        {
+          "tool": "verify_location",
+          "args": {
+            "lat": "[not published]",
+            "lng": "[not published]"
+          },
+          "decision": "AUTO_LOGGED",
+          "timestamp": "2026-12-12T15:19:15.801Z"
+        }
+      ]
+    },
+    "timestamp": "2026-12-12T15:26:29.556Z",
+    "txSignature": "2YnMbEA8BB8S35inJn9WxUdiX7u2ra6hdDY1sYVhmShuSMFv7DJbCdw1HvhX4kiJRCLS6qK3Nfy3eh8Lwvixk3fU",
+    "explorerUrl": "https://explorer.solana.com/tx/2YnMbEA8BB8S35inJn9WxUdiX7u2ra6hdDY1sYVhmShuSMFv7DJbCdw1HvhX4kiJRCLS6qK3Nfy3eh8Lwvixk3fU?cluster=devnet",
+    "executed": true
+  },
+  {
+    "tool": "purchase_ticket",
+    "args": {},
+    "tier": 1,
+    "decision": "AUTO_APPROVED",
+    "result": {
+      "price": 1,
+      "ticketTxSignature": "2Mer9zGvABMUvwwL4d38ioWsR6gm8E5nuXVP7rsj5RXdTusZBDas4FdJYdyKiybgUzepVX9ovx2CSHwjnLRXF8D2",
+      "ticketExplorerUrl": "https://explorer.solana.com/tx/2Mer9zGvABMUvwwL4d38ioWsR6gm8E5nuXVP7rsj5RXdTusZBDas4FdJYdyKiybgUzepVX9ovx2CSHwjnLRXF8D2?cluster=devnet"
+    },
+    "timestamp": "2026-12-12T15:26:04.104Z",
+    "txSignature": "4WCLmF2aQ541Hyuv15T8vWgAaLbQWan9D82xW2Hvwi4CweGM9fZnYp7rvgEc42hcTSv5UFyXFvg1qW6YqgENayu1",
+    "explorerUrl": "https://explorer.solana.com/tx/4WCLmF2aQ541Hyuv15T8vWgAaLbQWan9D82xW2Hvwi4CweGM9fZnYp7rvgEc42hcTSv5UFyXFvg1qW6YqgENayu1?cluster=devnet",
+    "executed": true
+  },
+  {
     "tool": "withdraw_to_unknown_wallet",
     "args": {
       "amount": 10
