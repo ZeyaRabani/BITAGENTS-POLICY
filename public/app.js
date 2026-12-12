@@ -79,7 +79,7 @@ async function loadLocationVerifications() {
   const res = await fetch("/api/location-verifications");
   const rows = await res.json();
   if (rows.length === 0) {
-    body.innerHTML = `<tr><td colspan="4" class="no-pending">No one has verified their location yet — click "Verify my location" in User view.</td></tr>`;
+    body.innerHTML = `<tr><td colspan="5" class="no-pending">No one has verified their location yet — click "Verify my location" in User view.</td></tr>`;
     return;
   }
   body.innerHTML = rows
@@ -88,6 +88,7 @@ async function loadLocationVerifications() {
         <td>${new Date(r.timestamp).toLocaleTimeString()}</td>
         <td>${r.verified ? "✅ in the UK" : "❌ not in the UK"}</td>
         <td><code>${r.enclavePublicKey ? r.enclavePublicKey.slice(0, 10) + "…" : "—"}</code></td>
+        <td><code>${r.signature ? r.signature.slice(0, 10) + "…" : "—"}</code></td>
         <td><a class="tx-link" href="${r.explorerUrl}" target="_blank" rel="noopener">${r.txSignature.slice(0, 8)}… ↗</a></td>
       </tr>`
     )

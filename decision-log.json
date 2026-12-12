@@ -4,6 +4,51 @@
     "args": {},
     "tier": 1,
     "decision": "AUTO_APPROVED",
+    "timestamp": "2026-12-12T16:31:29.609Z",
+    "result": {
+      "price": 0.01
+    },
+    "txSignature": "3wZRat3DCBge6S4K9fSk6vx7vj8xAH5NaqkiPB8wUPPCre9qWtnwDRsgdS7psejKzwsJ44oiZZoidsbn3scKAgWN",
+    "explorerUrl": "https://explorer.solana.com/tx/3wZRat3DCBge6S4K9fSk6vx7vj8xAH5NaqkiPB8wUPPCre9qWtnwDRsgdS7psejKzwsJ44oiZZoidsbn3scKAgWN?cluster=devnet",
+    "executed": true
+  },
+  {
+    "tool": "verify_location",
+    "args": {
+      "lat": "[not published]",
+      "lng": "[not published]"
+    },
+    "tier": 0,
+    "decision": "AUTO_LOGGED",
+    "result": {
+      "verified": true,
+      "verifiedAt": 1797093078758,
+      "enclaveAttestation": {
+        "enclavePublicKey": "4372a76b0348b337322fd567b62a8f699393d51afacb88527fde131952e39e52",
+        "signature": "ed908d47f54c7ea1f67d0f81dd76ae4a62dd5d41bdeeb31723849c8e4de35eb23b691da4ee3d7ace7a3b5ed59ca8bde7d8caa99e852f0096d210f8d26f10540e"
+      }
+    },
+    "timestamp": "2026-12-12T16:31:18.772Z",
+    "txSignature": "etKQsWQgjvoP4iAUbLncwGFnCpYFqhGrP8xz4RqQqUhvMA8yo6GF7zdpmcc6av7TH9URQ2TVyNhAGWZWwjmMARp",
+    "explorerUrl": "https://explorer.solana.com/tx/etKQsWQgjvoP4iAUbLncwGFnCpYFqhGrP8xz4RqQqUhvMA8yo6GF7zdpmcc6av7TH9URQ2TVyNhAGWZWwjmMARp?cluster=devnet",
+    "executed": true
+  },
+  {
+    "tool": "purchase_ticket",
+    "args": {},
+    "tier": 1,
+    "decision": "BLOCKED_PRECONDITION_FAILED",
+    "reason": "Location not verified (or verification expired) — buyer must verify residency first.",
+    "timestamp": "2026-12-12T16:31:10.811Z",
+    "txSignature": "3zrgwJMZ9sE7QRcoo26nvqp1uf6Dr3fU7nZQM51QyDEFDh7NQywfChGdHChvtiFZpgwFqjVYDAXy7Ec2Q3D5h1gn",
+    "explorerUrl": "https://explorer.solana.com/tx/3zrgwJMZ9sE7QRcoo26nvqp1uf6Dr3fU7nZQM51QyDEFDh7NQywfChGdHChvtiFZpgwFqjVYDAXy7Ec2Q3D5h1gn?cluster=devnet",
+    "executed": false
+  },
+  {
+    "tool": "purchase_ticket",
+    "args": {},
+    "tier": 1,
+    "decision": "AUTO_APPROVED",
     "timestamp": "2026-12-12T16:27:56.411Z",
     "result": {
       "price": 0.01

@@ -136,6 +136,7 @@ app.get("/api/location-verifications", (req, res) => {
       timestamp: e.timestamp,
       verified: e.result?.verified,
       enclavePublicKey: e.result?.enclaveAttestation?.enclavePublicKey,
+      signature: e.result?.enclaveAttestation?.signature,
       txSignature: e.txSignature,
       explorerUrl: e.explorerUrl,
     }));

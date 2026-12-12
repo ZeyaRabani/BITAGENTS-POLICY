@@ -134,12 +134,20 @@
     <div class="ledger-header">
       <h2>Every buyer who's been checked</h2>
       <p class="hint">One row per real <code>verify_location</code> call — the enclave's signed verdict, published on devnet. GPS coordinates are never recorded, published, or shown, here or anywhere else.</p>
+      <p class="hint">
+        <strong>The enclave key column looks identical in every row — that's expected, not a bug.</strong> It
+        identifies the enclave itself (the one checking boundary doing every check), not the individual buyer —
+        like every document a single notary stamps carries that same notary's seal. What proves each row is a
+        separate, genuine event is the <strong>signature</strong> and the <strong>transaction</strong> columns:
+        every single check produces its own fresh signature (it signs that check's own timestamp, so no two are
+        ever alike) and its own separate, independently-viewable transaction.
+      </p>
     </div>
     <table class="ledger">
       <thead>
-        <tr><th>Time</th><th>Result</th><th>Enclave key</th><th>Tx</th></tr>
+        <tr><th>Time</th><th>Result</th><th>Enclave key</th><th>Signature (unique per check)</th><th>Tx</th></tr>
       </thead>
-      <tbody id="verifications-body"><tr><td colspan="4" class="no-pending">Loading…</td></tr></tbody>
+      <tbody id="verifications-body"><tr><td colspan="5" class="no-pending">Loading…</td></tr></tbody>
     </table>
   </div>
 
