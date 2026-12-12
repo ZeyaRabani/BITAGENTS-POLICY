@@ -6,6 +6,108 @@
     "decision": "AUTO_APPROVED",
     "result": {
       "price": 0.01,
+      "ticketTxSignature": "2aUCtEfMTcuxsWHTqrA5dgwhT4Vt6UjuJZDRJdiyZEBWeZxq9n7rSQGAVAhdhU7Zy9J4HD8xJpFrNK99qT6EzM4o",
+      "ticketExplorerUrl": "https://explorer.solana.com/tx/2aUCtEfMTcuxsWHTqrA5dgwhT4Vt6UjuJZDRJdiyZEBWeZxq9n7rSQGAVAhdhU7Zy9J4HD8xJpFrNK99qT6EzM4o?cluster=devnet"
+    },
+    "timestamp": "2026-12-12T16:14:14.655Z",
+    "txSignature": "61sXvo2LYzJsgrN35PL6hVKijzyT3vDGJxFZUHYnF41droEeKYZJtooCcpYAN6csxj2LWheUe1a8XirUtAvh8k7k",
+    "explorerUrl": "https://explorer.solana.com/tx/61sXvo2LYzJsgrN35PL6hVKijzyT3vDGJxFZUHYnF41droEeKYZJtooCcpYAN6csxj2LWheUe1a8XirUtAvh8k7k?cluster=devnet",
+    "executed": true
+  },
+  {
+    "tool": "verify_location",
+    "args": {
+      "lat": "[not published]",
+      "lng": "[not published]"
+    },
+    "tier": 0,
+    "decision": "AUTO_LOGGED",
+    "result": {
+      "verified": true,
+      "verifiedAt": 1797092031217,
+      "enclaveAttestation": {
+        "enclavePublicKey": "4372a76b0348b337322fd567b62a8f699393d51afacb88527fde131952e39e52",
+        "signature": "6d2c5eb3b98a6d4d14e5d71835049fb2bcb5bb13873cb71f1a65d527c5cd342fc13f89f0411bccbecbc3e9eb896c0c35b832a16c3c0d4ad4ad7942d45c586d09"
+      }
+    },
+    "timestamp": "2026-12-12T16:13:51.248Z",
+    "txSignature": "22VyWreVt2EwgpZ243M9LHQRSXqcQ6FKkVdTUsEbSAzqCcUYhE2GgXcy8TNzRpnrK7opaAxdugGiNsXzJPdpqoRn",
+    "explorerUrl": "https://explorer.solana.com/tx/22VyWreVt2EwgpZ243M9LHQRSXqcQ6FKkVdTUsEbSAzqCcUYhE2GgXcy8TNzRpnrK7opaAxdugGiNsXzJPdpqoRn?cluster=devnet",
+    "executed": true
+  },
+  {
+    "tool": "verify_location",
+    "args": {
+      "lat": "[not published]",
+      "lng": "[not published]"
+    },
+    "tier": 0,
+    "decision": "AUTO_LOGGED",
+    "result": {
+      "verified": true,
+      "enclaveAttestation": {
+        "enclavePublicKey": "4372a76b0348b337322fd567b62a8f699393d51afacb88527fde131952e39e52",
+        "signature": "95e475bd081769303cf71e31e54ac9716b81f0f5d9586bfc6feedc14c08e8ffabe327fe1996497c038ab7fd54af1f4bbbe4e3307e99869253081351de4125f01"
+      }
+    },
+    "timestamp": "2026-12-12T16:07:55.253Z",
+    "txSignature": "VaWMDXYjuUJi2pmep3RTLDbPCK7gZR2A8keU6iW7DjS4qB98LrFt4uhs9LVXv7cT5f5cnSRqQpBAc8kty14Cxpw",
+    "explorerUrl": "https://explorer.solana.com/tx/VaWMDXYjuUJi2pmep3RTLDbPCK7gZR2A8keU6iW7DjS4qB98LrFt4uhs9LVXv7cT5f5cnSRqQpBAc8kty14Cxpw?cluster=devnet",
+    "executed": true
+  },
+  {
+    "tool": "purchase_ticket",
+    "args": {},
+    "tier": 1,
+    "decision": "AUTO_APPROVED",
+    "result": {
+      "price": 0.01,
+      "ticketTxSignature": "34sZkzjzCDG543qkW1S6h4figVhzfzw8k9sNDH9tzHrpKyp4Yn2qDwkA5jtuHcdNqBSbpDmBqqsy4yZFiCvGXUKn",
+      "ticketExplorerUrl": "https://explorer.solana.com/tx/34sZkzjzCDG543qkW1S6h4figVhzfzw8k9sNDH9tzHrpKyp4Yn2qDwkA5jtuHcdNqBSbpDmBqqsy4yZFiCvGXUKn?cluster=devnet"
+    },
+    "timestamp": "2026-12-12T15:59:10.190Z",
+    "txSignature": "5DP5gjp2WirgJWnbf4uW6qH6DqFxJXvYQw9MWoCAfnDVsPgc3N3cpj52cLLL4fgwfgNZAACtJxzwry4zsgzpRrqz",
+    "explorerUrl": "https://explorer.solana.com/tx/5DP5gjp2WirgJWnbf4uW6qH6DqFxJXvYQw9MWoCAfnDVsPgc3N3cpj52cLLL4fgwfgNZAACtJxzwry4zsgzpRrqz?cluster=devnet",
+    "executed": true
+  },
+  {
+    "tool": "verify_location",
+    "args": {
+      "lat": "[not published]",
+      "lng": "[not published]"
+    },
+    "tier": 0,
+    "decision": "AUTO_LOGGED",
+    "result": {
+      "verified": true,
+      "enclaveAttestation": {
+        "enclavePublicKey": "4372a76b0348b337322fd567b62a8f699393d51afacb88527fde131952e39e52",
+        "signature": "b6544097cb437abb64104d7afafad968ba88b92df7d64bc0d7e6058ffb932bdbcb5499cf9e00d9970ad90ec284d7906dee7493e35340a727caac89b6efe9d300"
+      }
+    },
+    "timestamp": "2026-12-12T15:58:40.272Z",
+    "txSignature": "4v65n6d7tvA5BF6oKRT8mRDo3wTtpHhnS1r7LQpAASxGwTECFrGNZJThXVd4jeSUQiiYPEWtZa2VbqiJcfKbEYi2",
+    "explorerUrl": "https://explorer.solana.com/tx/4v65n6d7tvA5BF6oKRT8mRDo3wTtpHhnS1r7LQpAASxGwTECFrGNZJThXVd4jeSUQiiYPEWtZa2VbqiJcfKbEYi2?cluster=devnet",
+    "executed": true
+  },
+  {
+    "tool": "purchase_ticket",
+    "args": {},
+    "tier": 1,
+    "decision": "BLOCKED_PRECONDITION_FAILED",
+    "reason": "Location not verified (or verification expired) — buyer must verify residency first.",
+    "timestamp": "2026-12-12T15:58:30.091Z",
+    "txSignature": "wjumvAbAxmRSVHxSGZacV84orWko4R2wq2KmT5P4Qdf8Evhvf5Jdc31iYDBGzjtYPrWJ1wGSfscvfPgCnPCyM6n",
+    "explorerUrl": "https://explorer.solana.com/tx/wjumvAbAxmRSVHxSGZacV84orWko4R2wq2KmT5P4Qdf8Evhvf5Jdc31iYDBGzjtYPrWJ1wGSfscvfPgCnPCyM6n?cluster=devnet",
+    "executed": false
+  },
+  {
+    "tool": "purchase_ticket",
+    "args": {},
+    "tier": 1,
+    "decision": "AUTO_APPROVED",
+    "result": {
+      "price": 0.01,
       "ticketTxSignature": "4fa8wz3cukaaj364D46sgRqSGo6kveR6xJEJH2Too5K8qWuYPFbf74KvxdrZtVwtB4DVvvib4vaLh2XcUAta4nt5",
       "ticketExplorerUrl": "https://explorer.solana.com/tx/4fa8wz3cukaaj364D46sgRqSGo6kveR6xJEJH2Too5K8qWuYPFbf74KvxdrZtVwtB4DVvvib4vaLh2XcUAta4nt5?cluster=devnet"
     },

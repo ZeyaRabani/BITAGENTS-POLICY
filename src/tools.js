@@ -83,11 +83,13 @@ export const tools = {
     // produced.
     tier: () => 0,
     run: async ({ lat, lng }) => {
-      const { verified, enclavePublicKey, signature } = checkLocation(lat, lng);
+      const { verified, verifiedAt, enclavePublicKey, signature } = checkLocation(lat, lng);
       // enclavePublicKey/signature are safe to publish — they prove the
       // verdict came from the enclave boundary, without revealing where
-      // the buyer actually is.
-      return { verified, enclaveAttestation: { enclavePublicKey, signature } };
+      // the buyer actually is. verifiedAt is published too so anyone can
+      // recompute the exact hash the enclave signed and check it against
+      // the enclave's own key — independently of the harness.
+      return { verified, verifiedAt, enclaveAttestation: { enclavePublicKey, signature } };
     },
     redactArgs: () => ({ lat: "[not published]", lng: "[not published]" }),
     schema: {

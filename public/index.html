@@ -24,6 +24,7 @@
       <button class="toggle-btn" data-view="approver">🛡️ Approver view</button>
       <button class="toggle-btn" data-view="independent">🔍 Independent verify</button>
       <button class="toggle-btn" data-view="confidential">🔒 Confidential Space</button>
+      <button class="toggle-btn" data-view="diagram">🗺️ How it works</button>
     </div>
   </div>
 </header>
@@ -46,6 +47,9 @@
           <div class="event-card-kicker">once in a lifetime &middot; UK residents only</div>
           <h3>Nova Ridge — Final Show, Ever</h3>
           <div class="event-card-meta">Wembley Stadium, London &middot; 20 Jun 2027 &middot; 0.01 SOL</div>
+          <div class="step-row">
+            <span class="step-num">1</span> Verify you're in the UK &nbsp;→&nbsp; <span class="step-num">2</span> Buy your ticket
+          </div>
           <div class="buy-row">
             <button id="verify-btn" class="buy-btn verify-btn">📍 Verify my location</button>
             <button id="buy-btn" class="buy-btn standard-btn">🎫 Buy ticket — 0.01 SOL</button>
@@ -106,10 +110,93 @@
   <!-- CONFIDENTIAL SPACE VIEW -->
   <div id="view-confidential" class="view">
     <div class="panel-header">
-      <h2>Real hardware-attested confidential compute</h2>
-      <p class="hint">The live demo runs a simulated enclave boundary (fast, free, no cloud dependency). We also deployed this for real on GCP Confidential Space to prove the harder, hardware-backed version genuinely works.</p>
+      <h2>Proving the location check isn't just a promise</h2>
+      <p class="hint">
+        Every time someone clicks "Verify my location," a small isolated program — the <strong>enclave</strong> —
+        checks their real GPS against the UK, then signs its verdict with a key only it holds. The harness can
+        publish that signed verdict, but it can never fake one.<br><br>
+        In the live demo, that enclave is a simulated boundary (a separate signing key the harness can't touch —
+        fast and free, so the whole flow works on stage). Below is proof we also ran the <em>exact same check</em>
+        for real, inside genuine AMD-SEV hardware on Google Cloud — a one-time capture, not something that reruns
+        on every click (spinning up a cloud VM per request isn't practical for a live demo, but the method is identical).
+      </p>
     </div>
     <div id="confidential-result" class="verify-result">Loading…</div>
+  </div>
+
+  <!-- HOW IT WORKS VIEW -->
+  <div id="view-diagram" class="view">
+    <div class="panel-header">
+      <h2>How it works</h2>
+      <p class="hint">Two different transactions, two different signers. This is the whole trick.</p>
+    </div>
+    <figure class="diagram-figure">
+      <svg viewBox="0 0 980 560" role="img" aria-label="Diagram: a buyer's browser sends verify-location or buy-ticket requests to the harness; verify-location is checked and signed inside an isolated enclave (simulated here, real on GCP Confidential Space) using the enclave's own key, while buy-ticket is only ever signed by the agent's wallet key; both results are published as Solana memo transactions anyone can independently re-check.">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
+          </marker>
+        </defs>
+
+        <!-- Buyer -->
+        <rect x="20" y="230" width="140" height="80" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+        <text x="90" y="265" text-anchor="middle" font-size="13" font-weight="700">Buyer's</text>
+        <text x="90" y="282" text-anchor="middle" font-size="13" font-weight="700">browser</text>
+
+        <!-- arrows down to two tool calls -->
+        <line x1="160" y1="250" x2="240" y2="140" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)"/>
+        <text x="175" y="180" font-size="11">verify_location(GPS)</text>
+        <line x1="160" y1="290" x2="240" y2="400" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)"/>
+        <text x="175" y="400" font-size="11">purchase_ticket()</text>
+
+        <!-- Harness -->
+        <rect x="240" y="90" width="180" height="60" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+        <text x="330" y="125" text-anchor="middle" font-size="13" font-weight="700">Harness</text>
+        <text x="330" y="140" text-anchor="middle" font-size="10">(policy check, tier 0)</text>
+
+        <rect x="240" y="370" width="180" height="60" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+        <text x="330" y="395" text-anchor="middle" font-size="13" font-weight="700">Harness</text>
+        <text x="330" y="410" text-anchor="middle" font-size="10">(checks "verified?", tier 1)</text>
+
+        <!-- Harness -> Enclave -->
+        <line x1="420" y1="120" x2="520" y2="120" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)"/>
+        <rect x="520" y="60" width="220" height="120" rx="8" fill="none" stroke="var(--purple)" stroke-width="2.5"/>
+        <text x="630" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="var(--purple)">Enclave</text>
+        <text x="630" y="106" text-anchor="middle" font-size="10">simulated TS module, or</text>
+        <text x="630" y="120" text-anchor="middle" font-size="10">real GCP Confidential Space</text>
+        <text x="630" y="140" text-anchor="middle" font-size="10">checks GPS vs UK bounds</text>
+        <text x="630" y="156" text-anchor="middle" font-size="10" font-weight="700" fill="var(--purple)">signs with ENCLAVE key</text>
+
+        <!-- Harness -> agent wallet -->
+        <line x1="420" y1="400" x2="520" y2="400" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)"/>
+        <rect x="520" y="340" width="220" height="120" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+        <text x="630" y="370" text-anchor="middle" font-size="13" font-weight="700">Agent wallet</text>
+        <text x="630" y="386" text-anchor="middle" font-size="10">sends real SOL +</text>
+        <text x="630" y="400" text-anchor="middle" font-size="10">mints a ticket token</text>
+        <text x="630" y="420" text-anchor="middle" font-size="10" font-weight="700">signs with AGENT key</text>
+
+        <!-- both -> Solana -->
+        <line x1="740" y1="120" x2="840" y2="250" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)"/>
+        <line x1="740" y1="400" x2="840" y2="280" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)"/>
+        <rect x="840" y="230" width="120" height="80" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+        <text x="900" y="265" text-anchor="middle" font-size="13" font-weight="700">Solana</text>
+        <text x="900" y="282" text-anchor="middle" font-size="13" font-weight="700">devnet</text>
+
+        <!-- anyone verifies -->
+        <line x1="900" y1="310" x2="900" y2="480" stroke="currentColor" stroke-width="2"/>
+        <line x1="900" y1="480" x2="180" y2="480" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)"/>
+        <text x="540" y="500" text-anchor="middle" font-size="11">anyone re-checks both signatures independently — the "Independent verify" tab</text>
+        <rect x="20" y="440" width="160" height="80" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+        <text x="100" y="475" text-anchor="middle" font-size="13" font-weight="700">A stranger,</text>
+        <text x="100" y="492" text-anchor="middle" font-size="13" font-weight="700">zero trust</text>
+      </svg>
+      <figcaption class="hint">
+        A location check and a ticket purchase both end up as a signed Solana memo transaction — but a location
+        check carries an <strong>extra signature from the enclave's own key</strong>, which only exists if the GPS
+        math genuinely ran inside that isolated boundary. A ticket purchase has no such layer, because there's no
+        secret input to protect — it's just moving money the harness already has the authority to move.
+      </figcaption>
+    </figure>
   </div>
 
 </main>

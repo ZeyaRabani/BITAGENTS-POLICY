@@ -4,6 +4,7 @@ import { Connection, PublicKey } from "@solana/web3.js";
 import { createHash } from "crypto";
 import nacl from "tweetnacl";
 import { withRetry } from "./ledger.js";
+import { verifyEnclaveAttestation } from "./enclave.ts";
 
 const connection = new Connection("https://api.devnet.solana.com", "confirmed");
 
@@ -28,5 +29,21 @@ export async function verifyRecord(txSignature, agentPubkey) {
     pubkeyBytes
   );
 
-  return { record: originalFields, hashMatches, sigValid, verified: hashMatches && sigValid };
+  // verify_location carries a SECOND, independent signature layer: the
+  // enclave's own, over just {verified, verifiedAt} — proof the GPS check
+  // ran inside an isolated signing boundary the harness itself can't forge.
+  // No other tool call has this; a plain purchase only has the harness layer.
+  let enclave = null;
+  const att = originalFields.result?.enclaveAttestation;
+  if (originalFields.tool === "verify_location" && att) {
+    const enclaveSigValid = verifyEnclaveAttestation({
+      verified: originalFields.result.verified,
+      verifiedAt: originalFields.result.verifiedAt,
+      enclavePublicKey: att.enclavePublicKey,
+      signature: att.signature,
+    });
+    enclave = { enclavePublicKey: att.enclavePublicKey, enclaveSigValid };
+  }
+
+  return { record: originalFields, hashMatches, sigValid, enclave, verified: hashMatches && sigValid && (enclave ? enclave.enclaveSigValid : true) };
 }

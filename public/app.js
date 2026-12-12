@@ -37,10 +37,18 @@ verifyForm.addEventListener("submit", async (e) => {
     verifyResultEl.innerHTML = `<div class="verify-fail">⚠️ ${escapeHtml(data.error)}</div>`;
     return;
   }
+  const enclaveRows = data.enclave ? `
+    <div class="verify-layer-label">Layer 2 — only present on a location check</div>
+    <div class="verify-row">${data.enclave.enclaveSigValid ? "✅" : "❌"} signed by the <strong>enclave's own key</strong> (${data.enclave.enclavePublicKey.slice(0, 10)}…) — not the agent's wallet key</div>
+    <div class="verify-row hint">This is what a ticket purchase doesn't have: proof the UK-residency check ran inside an isolated signing boundary the harness itself can't fake — it can only relay what the enclave already signed.</div>` : `
+    <div class="verify-row hint">No enclave layer on this record — it's a plain harness action (like a ticket purchase), not a confidential-compute check.</div>`;
   verifyResultEl.innerHTML = `
     <div class="verify-row"><a class="tx-link" href="https://explorer.solana.com/tx/${data.txSignature}?cluster=devnet" target="_blank" rel="noopener">${data.txSignature}</a></div>
-    <div class="verify-row">${data.hashMatches ? "✅" : "❌"} hash matches the record contents</div>
-    <div class="verify-row">${data.sigValid ? "✅" : "❌"} signature valid for this agent's known public key</div>
+    <div class="verify-row"><strong>${data.record.tool}</strong> — ${data.record.decision}</div>
+    <div class="verify-layer-label">Layer 1 — every record has this</div>
+    <div class="verify-row">${data.hashMatches ? "✅" : "❌"} hash matches the record contents (nothing was edited after signing)</div>
+    <div class="verify-row">${data.sigValid ? "✅" : "❌"} signed by the <strong>agent's wallet key</strong> (the harness itself)</div>
+    ${enclaveRows}
     <div class="verify-row verify-verdict ${data.verified ? "pass" : "fail"}">${data.verified ? "VERIFIED — authentic and untampered." : "FAILED — do not trust this record."}</div>
     <pre class="verify-json">${escapeHtml(JSON.stringify(data.record, null, 2))}</pre>`;
 });
@@ -56,13 +64,12 @@ async function loadConfidentialSpaceEvidence() {
   const data = await res.json();
   const claims = data.attestationTokenClaims;
   el.innerHTML = `
-    <div class="verify-row verify-verdict ${data.verified ? "pass" : "fail"}">${data.verified ? "✅ Verified by a real AMD SEV Confidential VM" : "❌ not verified"}</div>
-    <div class="verify-row">Hardware model: <strong>${claims.hwmodel}</strong></div>
-    <div class="verify-row">Confidential Space software: <strong>${claims.swname}</strong></div>
-    <div class="verify-row">Secure boot: <strong>${claims.secboot}</strong></div>
-    <div class="verify-row">Container image digest (must match ours exactly): <code>${claims.image_digest}</code></div>
-    <div class="verify-row">Service account identity: <code>${claims.google_service_accounts[0]}</code></div>
-    <div class="verify-row">KMS signature (only released because the attestation checked out): <code>${data.signature}</code></div>
+    <div class="verify-row verify-verdict ${data.verified ? "pass" : "fail"}">${data.verified ? "✅ This ran inside real, untampered confidential hardware" : "❌ not verified"}</div>
+    <div class="verify-row">What chip it ran on: <strong>a real AMD processor with memory encryption (AMD SEV)</strong> — not a regular shared server</div>
+    <div class="verify-row">What proved it wasn't tampered with: <strong>secure boot passed</strong> (${claims.secboot}) — the machine checked its own startup code before running anything</div>
+    <div class="verify-row">What proved it was running <em>our</em> code, byte-for-byte: Google compared the running container against our exact published image — <code>${claims.image_digest.slice(0, 22)}…</code></div>
+    <div class="verify-row">Who was allowed to sign: only this one identity, and only because the above all checked out — <code>${claims.google_service_accounts[0]}</code></div>
+    <div class="verify-row">The resulting signature, released only because every check above passed: <code>${data.signature.slice(0, 40)}…</code></div>
     <p class="hint" style="margin-top:14px">${escapeHtml(data.note)}</p>`;
 }
 
