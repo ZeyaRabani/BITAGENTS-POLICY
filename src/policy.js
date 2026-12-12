@@ -80,6 +80,18 @@ export async function handleRequest(toolName, args) {
 
     const result = await tool.run(args);
     const record = { tool: toolName, args: redact(tool, args), tier, decision, result, timestamp: new Date().toISOString() };
+
+    // Purely informational tools (price lookups, status checks) have no
+    // real-world effect worth proving on-chain — publishing a devnet tx for
+    // every one makes basic chat questions needlessly slow and fragile
+    // under RPC rate limits. Only tools that change something real, or that
+    // ARE the thing being proven (verify_location), get a signed record.
+    if (tool.recordOnChain === false) {
+      const entry = { ...record, executed: true };
+      appendLocalLog(entry);
+      return entry;
+    }
+
     const { txSignature, explorerUrl } = await recordDecision(record);
     const entry = { ...record, txSignature, explorerUrl, executed: true };
     appendLocalLog(entry);

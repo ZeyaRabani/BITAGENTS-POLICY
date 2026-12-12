@@ -4,7 +4,7 @@
 // is still used for live market pricing, but nothing here is simulated.
 import { Keypair, PublicKey, Transaction, SystemProgram, sendAndConfirmTransaction } from "@solana/web3.js";
 import { readFileSync } from "fs";
-import { getKeypair, connection, withRetry, buildSignedMemoInstruction, computeUnitLimitInstruction } from "./ledger.js";
+import { getKeypair, connection, withRetry, buildSignedMemoInstruction, computeUnitLimitInstruction, getAgentPublicKey, getAgentBalance } from "./ledger.js";
 import { createMintToInstruction, createTransferCheckedInstruction } from "./splToken.js";
 
 const TREASURY_PATH = new URL("../treasury-wallet.json", import.meta.url);
@@ -88,4 +88,23 @@ export async function getAgentTicketBalance() {
   const agentTicketAta = new PublicKey(tokenConfig.agentTicketAta);
   const { value } = await withRetry(() => connection.getTokenAccountBalance(agentTicketAta));
   return Number(value.uiAmount ?? 0);
+}
+
+// Shared, briefly-cached wallet snapshot — used by both the UI's wallet
+// badge and the AI chat's get_wallet_status tool, so neither has to wait
+// on 3 fresh RPC calls when a recent one is still good.
+let statusCache = null;
+const STATUS_CACHE_MS = 10_000;
+export async function getAgentStatus(fresh = false) {
+  if (!fresh && statusCache && Date.now() - statusCache.at < STATUS_CACHE_MS) {
+    return statusCache.data;
+  }
+  const [pubkey, balance, usdcBalance, tickets] = await Promise.all([
+    getAgentPublicKey(),
+    getAgentBalance(),
+    getAgentTokenBalance(),
+    getAgentTicketBalance(),
+  ]);
+  statusCache = { at: Date.now(), data: { pubkey, balance, usdcBalance, tickets } };
+  return statusCache.data;
 }

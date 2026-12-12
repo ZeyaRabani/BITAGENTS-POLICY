@@ -135,22 +135,47 @@ function renderVerifyResult(entry) {
   addMessage("agent", `<div class="bubble bubble-confidential"><span class="bubble-kicker">🔐 Confidential compute check — signed by the enclave's own key</span>${entry.result.verified ? "✅ Location verified — you can buy a ticket for the next 10 minutes." : "❌ Not verified — this event is UK residents only."}<br>${statusLine(entry)}</div>`);
 }
 
-document.getElementById("buy-btn").addEventListener("click", async () => {
-  addMessage("you", `<div class="bubble">Buy a ticket</div>`);
+const buyBtn = document.getElementById("buy-btn");
+const buyModal = document.getElementById("buy-modal");
+const buyBtnOriginalHtml = buyBtn.innerHTML;
+
+buyBtn.addEventListener("click", () => buyModal.classList.add("open"));
+document.getElementById("modal-cancel").addEventListener("click", () => buyModal.classList.remove("open"));
+
+document.getElementById("modal-confirm").addEventListener("click", async () => {
+  buyModal.classList.remove("open");
+  addMessage("you", `<div class="bubble">Buy a ticket — confirmed, 0.01 SOL</div>`);
+
+  buyBtn.classList.add("is-processing");
+  buyBtn.innerHTML = `<span class="btn-progress-track"><span class="btn-progress-fill"></span></span>Sending transaction…`;
+
   const res = await fetch("/api/buy-ticket", { method: "POST" });
   const data = await res.json();
+
   if (!res.ok) {
+    buyBtn.classList.remove("is-processing");
+    buyBtn.innerHTML = buyBtnOriginalHtml;
     addMessage("agent", `<div class="bubble">⚠️ Request failed: ${escapeHtml(data.error || "couldn't process that")}</div>`);
     return;
   }
+
+  buyBtn.classList.remove("is-processing");
+  buyBtn.classList.add("is-success");
+  buyBtn.innerHTML = `<span class="btn-success-check">✅ Purchased!</span>`;
   renderEntry("purchase_ticket", {}, data.entry);
   refreshLedger();
   loadAgentWallet(true);
+
+  setTimeout(() => {
+    buyBtn.classList.remove("is-success");
+    buyBtn.innerHTML = buyBtnOriginalHtml;
+  }, 1800);
 });
 
 function statusLine(entry) {
-  return `<span class="status-badge status-${entry.decision}">${entry.decision}</span>` +
-    `<a class="tx-link" href="${entry.explorerUrl}" target="_blank" rel="noopener">view on-chain ↗</a>`;
+  const badge = `<span class="status-badge status-${entry.decision}">${entry.decision}</span>`;
+  if (!entry.explorerUrl) return badge; // informational tools aren't recorded on-chain
+  return badge + `<a class="tx-link" href="${entry.explorerUrl}" target="_blank" rel="noopener">view on-chain ↗</a>`;
 }
 
 askForm.addEventListener("submit", async (e) => {
@@ -199,6 +224,9 @@ function renderEntry(tool, args, entry) {
       .map((r) => `${r.tool}(${JSON.stringify(r.args)}) — <span class="status-badge status-${r.decision}">${r.decision}</span>`)
       .join("<br>");
     addMessage("agent", `<div class="bubble">${rows || "No recent activity."}<br>${statusLine(entry)}</div>`);
+  } else if (tool === "get_wallet_status") {
+    const r = entry.result;
+    addMessage("agent", `<div class="bubble">${r.balance.toFixed(5)} SOL · ${r.usdcBalance.toFixed(4)} devUSDC · ${r.tickets} 🎟️ ticket${r.tickets === 1 ? "" : "s"}<br><span class="hint">${r.pubkey}</span><br>${statusLine(entry)}</div>`);
   } else if (tool === "verify_location") {
     renderVerifyResult(entry);
   } else if (tool === "purchase_ticket") {
@@ -273,7 +301,7 @@ async function refreshLedger() {
       <td>${escapeHtml(JSON.stringify(e.args))}</td>
       <td>${e.tier ?? "—"}</td>
       <td><span class="status-badge status-${e.decision}">${e.decision}</span></td>
-      <td><a class="tx-link" href="${e.explorerUrl}" target="_blank" rel="noopener">${e.txSignature.slice(0, 8)}… ↗</a></td>`;
+      <td>${e.txSignature ? `<a class="tx-link" href="${e.explorerUrl}" target="_blank" rel="noopener">${e.txSignature.slice(0, 8)}… ↗</a>` : `<span class="hint">not recorded — informational only</span>`}</td>`;
     ledgerBody.appendChild(tr);
   }
 }

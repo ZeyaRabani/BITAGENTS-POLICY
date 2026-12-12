@@ -3,7 +3,7 @@
 // Prices are real, live quotes from Jupiter's aggregator; swaps really
 // execute on devnet (real SOL transfers, real devUSDC mint/transfer).
 import { getQuote } from "./jupiter.js";
-import { executeSwap, purchaseTicket } from "./onchain.js";
+import { executeSwap, purchaseTicket, getAgentStatus } from "./onchain.js";
 import { checkLocation, isLocationVerified } from "./location.js";
 import { readFileSync, existsSync } from "fs";
 
@@ -14,8 +14,11 @@ export const TICKET_PRICE_SOL = 0.01; // flat price, one ticket type
 
 export const tools = {
   get_price: {
-    // Tier 0 — read-only, always allowed, no risk.
+    // Tier 0 — read-only, always allowed, no risk. No on-chain record: a
+    // price lookup has no real-world effect worth proving, and shouldn't
+    // depend on devnet's RPC to answer quickly.
     tier: () => 0,
+    recordOnChain: false,
     run: async ({ from, to }) => {
       const { price } = await getQuote(from, to, 1);
       return { pair: `${from}/${to}`, price };
@@ -60,8 +63,10 @@ export const tools = {
   },
 
   check_status: {
-    // Tier 0 — just reading history back, no risk, always allowed.
+    // Tier 0 — just reading history back, no risk, always allowed. No
+    // on-chain record, for the same reason as get_price.
     tier: () => 0,
+    recordOnChain: false,
     run: async () => {
       const log = existsSync(LOG_PATH) ? JSON.parse(readFileSync(LOG_PATH, "utf8")) : [];
       // Skip the check_status call about to be logged for this very request.
@@ -70,6 +75,20 @@ export const tools = {
     schema: {
       name: "check_status",
       description: "Check the status of recent or pending requests, e.g. whether something was approved, rejected, or is still waiting.",
+      parameters: { type: "object", properties: {} },
+    },
+  },
+
+  get_wallet_status: {
+    // Tier 0 — read-only, no risk, no on-chain record (same reason as
+    // get_price/check_status). Lets the chat answer "what's my balance /
+    // how many tickets do I have" directly from the agent's real devnet wallet.
+    tier: () => 0,
+    recordOnChain: false,
+    run: async () => getAgentStatus(),
+    schema: {
+      name: "get_wallet_status",
+      description: "Check the agent's own Solana wallet: its address, real SOL balance, devUSDC balance, and how many event tickets it currently holds.",
       parameters: { type: "object", properties: {} },
     },
   },

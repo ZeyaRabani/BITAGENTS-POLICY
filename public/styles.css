@@ -422,6 +422,80 @@ main {
 .verify-verdict.fail { color: var(--red); }
 .verify-fail { color: var(--red); }
 .verify-loading { color: var(--muted); }
+/* buy confirmation modal */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+.modal-overlay.open { display: flex; }
+.modal-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  max-width: 380px;
+  width: 90%;
+  animation: modal-in 0.15s ease-out;
+}
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.modal-card h3 { margin: 0 0 10px; font-size: 18px; }
+.modal-card p { margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.modal-actions { display: flex; gap: 10px; }
+.modal-btn {
+  flex: 1;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.modal-cancel { background: var(--panel-2); color: var(--text); }
+.modal-confirm { background: var(--gradient); color: #0a0a0b; border: none; }
+
+/* buy button progress / success states */
+.buy-btn.is-processing, .buy-btn.is-success { pointer-events: none; }
+.btn-progress-track {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 2px 0;
+}
+.btn-progress-fill {
+  position: absolute;
+  top: 0; left: -40%;
+  width: 40%;
+  height: 100%;
+  background: #0a0a0b;
+  border-radius: 999px;
+  animation: btn-progress-slide 0.9s ease-in-out infinite;
+}
+@keyframes btn-progress-slide {
+  0% { left: -40%; }
+  100% { left: 100%; }
+}
+.btn-success-check {
+  display: inline-block;
+  animation: btn-success-pop 0.35s ease-out;
+}
+@keyframes btn-success-pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  60% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
 .diagram-figure { margin: 0; }
 .diagram-figure svg { max-width: 100%; height: auto; color: var(--text); }
 .diagram-figure svg text { fill: currentColor; }

@@ -5,8 +5,7 @@ import express from "express";
 import { readFileSync, existsSync } from "fs";
 import { handleRequest, listPending, resolvePending } from "./src/policy.js";
 import { translate } from "./src/translate.js";
-import { getAgentPublicKey, getAgentBalance } from "./src/ledger.js";
-import { getAgentTokenBalance, getAgentTicketBalance } from "./src/onchain.js";
+import { getAgentStatus } from "./src/onchain.js";
 import { verifyRecord } from "./src/verifyRecord.js";
 
 const EVIDENCE_PATH = new URL("./gcp-confidential-space-evidence.json", import.meta.url);
@@ -17,22 +16,8 @@ app.use(express.static(new URL("./public", import.meta.url).pathname));
 
 const LOG_PATH = new URL("./decision-log.json", import.meta.url);
 
-// Cached briefly so rapid polling (or several open tabs) doesn't each fire
-// 3 fresh RPC calls at devnet's public endpoint, which rate-limits hard.
-let agentCache = null;
-const AGENT_CACHE_MS = 10_000;
 app.get("/api/agent", async (req, res) => {
-  if (!req.query.fresh && agentCache && Date.now() - agentCache.at < AGENT_CACHE_MS) {
-    return res.json(agentCache.data);
-  }
-  const [pubkey, balance, usdcBalance, tickets] = await Promise.all([
-    getAgentPublicKey(),
-    getAgentBalance(),
-    getAgentTokenBalance(),
-    getAgentTicketBalance(),
-  ]);
-  agentCache = { at: Date.now(), data: { pubkey, balance, usdcBalance, tickets } };
-  res.json(agentCache.data);
+  res.json(await getAgentStatus(!!req.query.fresh));
 });
 
 app.get("/api/log", (req, res) => {
@@ -108,10 +93,10 @@ app.post("/api/verify-tx", async (req, res) => {
     let { txSignature } = req.body;
     if (!txSignature) {
       const log = existsSync(LOG_PATH) ? JSON.parse(readFileSync(LOG_PATH, "utf8")) : [];
-      txSignature = log[0]?.txSignature;
+      txSignature = log.find((e) => e.txSignature)?.txSignature;
       if (!txSignature) throw new Error("No ledger entries yet to verify.");
     }
-    const pubkey = await getAgentPublicKey();
+    const { pubkey } = await getAgentStatus();
     const result = await verifyRecord(txSignature, pubkey);
     res.json({ txSignature, ...result });
   } catch (err) {
