@@ -1,0 +1,85 @@
+[
+  {
+    "tool": "withdraw_to_unknown_wallet",
+    "args": {
+      "amount": 10
+    },
+    "tier": null,
+    "decision": "BLOCKED_UNKNOWN_TOOL",
+    "timestamp": "2026-12-12T13:15:51.282Z",
+    "txSignature": "2sf7jS3iW3v6pVCr6Bc7gMmLkedctgfc55WGVxAdKv1qFq6VFLXfqYRRZMnoWNXNxVJPgemAiCZanxqKfrsvePiF",
+    "explorerUrl": "https://explorer.solana.com/tx/2sf7jS3iW3v6pVCr6Bc7gMmLkedctgfc55WGVxAdKv1qFq6VFLXfqYRRZMnoWNXNxVJPgemAiCZanxqKfrsvePiF?cluster=devnet",
+    "executed": false
+  },
+  {
+    "tool": "swap",
+    "args": {
+      "amount": 5,
+      "from": "SOL",
+      "to": "USDC"
+    },
+    "tier": 2,
+    "decision": "HUMAN_APPROVED",
+    "result": {
+      "swapped": 5,
+      "from": "SOL",
+      "to": "USDC",
+      "received": 741.6
+    },
+    "timestamp": "2026-12-12T13:15:50.398Z",
+    "txSignature": "3kSLifaW1ZWrcoqjYoC4Ue4Gfq8ZmobEEK93uWNLAGyjm628V4AFi75HtYSww57ugNJ6jm4sN8Ed417VxMouUaxs",
+    "explorerUrl": "https://explorer.solana.com/tx/3kSLifaW1ZWrcoqjYoC4Ue4Gfq8ZmobEEK93uWNLAGyjm628V4AFi75HtYSww57ugNJ6jm4sN8Ed417VxMouUaxs?cluster=devnet",
+    "executed": true
+  },
+  {
+    "tool": "swap",
+    "args": {
+      "amount": 5,
+      "from": "SOL",
+      "to": "USDC"
+    },
+    "tier": 2,
+    "decision": "PENDING_APPROVAL",
+    "timestamp": "2026-12-12T13:15:49.416Z",
+    "txSignature": "g29E16RV6GFsauFtH9YiTMdJZv47TT38XsQjqfU42akVBP8Z2FFUBKa6KTYma3DptPnUwVJad4Hrb7hjqN3jF1z",
+    "explorerUrl": "https://explorer.solana.com/tx/g29E16RV6GFsauFtH9YiTMdJZv47TT38XsQjqfU42akVBP8Z2FFUBKa6KTYma3DptPnUwVJad4Hrb7hjqN3jF1z?cluster=devnet",
+    "executed": false
+  },
+  {
+    "tool": "swap",
+    "args": {
+      "amount": 0.01,
+      "from": "SOL",
+      "to": "USDC"
+    },
+    "tier": 1,
+    "decision": "AUTO_APPROVED",
+    "result": {
+      "swapped": 0.01,
+      "from": "SOL",
+      "to": "USDC",
+      "received": 1.4832
+    },
+    "timestamp": "2026-12-12T13:15:48.520Z",
+    "txSignature": "245ZbXGhh1DR2tVApknu7sXK9ZXJ8GfjdjvGfoewwS1DYepcgdyCRYM8nLtt5Hzjp247APdiPaTmQRHHYoQUA1Rb",
+    "explorerUrl": "https://explorer.solana.com/tx/245ZbXGhh1DR2tVApknu7sXK9ZXJ8GfjdjvGfoewwS1DYepcgdyCRYM8nLtt5Hzjp247APdiPaTmQRHHYoQUA1Rb?cluster=devnet",
+    "executed": true
+  },
+  {
+    "tool": "get_price",
+    "args": {
+      "from": "SOL",
+      "to": "USDC"
+    },
+    "tier": 0,
+    "decision": "AUTO_LOGGED",
+    "result": {
+      "pair": "SOL/USDC",
+      "price": 148.32
+    },
+    "timestamp": "2026-12-12T13:15:47.413Z",
+    "txSignature": "YyDBNKB5wyCA2r1ydLZA8R3oyMmkuFrozd4gyib4CvPt5vM7ft2UPwFEMPYdeCxuvC2vGWmJKAKNKPnhs6opJSf",
+    "explorerUrl": "https://explorer.solana.com/tx/YyDBNKB5wyCA2r1ydLZA8R3oyMmkuFrozd4gyib4CvPt5vM7ft2UPwFEMPYdeCxuvC2vGWmJKAKNKPnhs6opJSf?cluster=devnet",
+    "executed": true
+  }
+]

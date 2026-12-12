@@ -1,0 +1,66 @@
+// The proof layer: hashes a decision, signs it with the agent's key, and publishes
+// it as a Solana devnet memo transaction — the permanent, public "receipt."
+import {
+  Connection,
+  Keypair,
+  Transaction,
+  TransactionInstruction,
+  PublicKey,
+  sendAndConfirmTransaction,
+} from "@solana/web3.js";
+import { readFileSync } from "fs";
+import { createHash } from "crypto";
+import nacl from "tweetnacl";
+
+const MEMO_PROGRAM_ID = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
+const WALLET_PATH = new URL("../devnet-wallet.json", import.meta.url);
+const connection = new Connection("https://api.devnet.solana.com", "confirmed");
+
+let keypairPromise;
+function getKeypair() {
+  if (!keypairPromise) {
+    const secretKey = Uint8Array.from(JSON.parse(readFileSync(WALLET_PATH, "utf8")));
+    keypairPromise = Keypair.fromSecretKey(secretKey);
+  }
+  return keypairPromise;
+}
+
+export async function getAgentPublicKey() {
+  const keypair = await getKeypair();
+  return keypair.publicKey.toBase58();
+}
+
+// Signs `record` (with the harness's own key) and publishes it to Solana devnet.
+// Returns the real transaction signature and a link anyone can open to check it.
+export async function recordDecision(record) {
+  const keypair = await getKeypair();
+
+  const actionHash = createHash("sha256").update(JSON.stringify(record)).digest();
+  const sig = nacl.sign.detached(actionHash, keypair.secretKey);
+
+  const payload = {
+    ...record,
+    hash: actionHash.toString("hex"),
+    sig: Buffer.from(sig).toString("hex"),
+  };
+
+  const memoText = JSON.stringify(payload);
+  const instruction = new TransactionInstruction({
+    keys: [],
+    programId: MEMO_PROGRAM_ID,
+    data: Buffer.from(memoText, "utf8"),
+  });
+
+  const transaction = new Transaction().add(instruction);
+  transaction.feePayer = keypair.publicKey;
+  const { blockhash } = await connection.getLatestBlockhash();
+  transaction.recentBlockhash = blockhash;
+
+  const txSignature = await sendAndConfirmTransaction(connection, transaction, [keypair]);
+
+  return {
+    txSignature,
+    explorerUrl: `https://explorer.solana.com/tx/${txSignature}?cluster=devnet`,
+    payload,
+  };
+}

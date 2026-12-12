@@ -1,0 +1,19 @@
+{
+  "name": "agents-policy",
+  "version": "1.0.0",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "@solana/web3.js": "^3.2.1",
+    "dotenv": "^18.0.10",
+    "tweetnacl": "^1.0.3"
+  }
+}
