@@ -1,4 +1,4 @@
-# TicketGate
+# BITAGENTS TicketGate
 
 **Track 3 — Verifiable AI Agents, powered by Solana.** ComputeWorks Hackathon, Dec 12 2026.
 

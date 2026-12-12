@@ -5,11 +5,11 @@
   --border: #26262b;
   --text: #f2f2f3;
   --muted: #9a9aa2;
-  --purple: #9945ff;
+  --purple: #ff6b3d; /* BITAGENTS orange */
   --green: #14f195;
   --amber: #ffb224;
   --red: #ff5c5c;
-  --gradient: linear-gradient(90deg, var(--purple), var(--green));
+  --gradient: linear-gradient(90deg, #ff7a45, #ff5a2e);
 }
 
 * { box-sizing: border-box; }
@@ -37,12 +37,27 @@ body {
 .brand-mark {
   width: 34px;
   height: 34px;
-  border-radius: 9px;
+  border-radius: 4px;
   background: var(--gradient);
+  box-shadow: 3px 3px 0 #5a2410;
   flex-shrink: 0;
 }
 
-.brand h1 { margin: 0; font-size: 19px; font-weight: 700; }
+.brand h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.brand h1 .bit {
+  font-family: "Press Start 2P", monospace;
+  font-size: 13px;
+  color: var(--purple);
+  text-shadow: 2px 2px 0 #7a2e10;
+  letter-spacing: 0.5px;
+}
 .subtitle { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
 
 .topbar-right {
@@ -135,7 +150,7 @@ main {
   display: flex;
   align-items: center;
   gap: 20px;
-  background: linear-gradient(135deg, rgba(153,69,255,0.18), rgba(20,241,149,0.08));
+  background: linear-gradient(135deg, rgba(255,107,61,0.20), rgba(255,90,46,0.06));
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 22px 26px;
@@ -377,7 +392,7 @@ main {
   white-space: pre-wrap;
 }
 .proof-tag {
-  background: rgba(153,69,255,0.15);
+  background: rgba(255,107,61,0.15);
   color: var(--purple);
   font-size: 11px;
   padding: 1px 7px;
