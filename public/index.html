@@ -17,9 +17,12 @@
       <p class="subtitle">Verifiable, policy-enforced AI agent actions on Solana</p>
     </div>
   </div>
-  <div class="view-toggle" role="tablist">
-    <button class="toggle-btn active" data-view="user">👤 User view</button>
-    <button class="toggle-btn" data-view="approver">🛡️ Approver view</button>
+  <div class="topbar-right">
+    <div id="wallet-badge" class="wallet-badge">Agent wallet: loading…</div>
+    <div class="view-toggle" role="tablist">
+      <button class="toggle-btn active" data-view="user">👤 User view</button>
+      <button class="toggle-btn" data-view="approver">🛡️ Approver view</button>
+    </div>
   </div>
 </header>
 
@@ -64,7 +67,6 @@
 </main>
 
 <footer>
-  <span id="agent-wallet"></span>
   <span class="tagline">Trust the policy. Verify the proof.</span>
 </footer>
 

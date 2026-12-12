@@ -5,7 +5,7 @@ const attackBtn = document.getElementById("attack-btn");
 const pendingList = document.getElementById("pending-list");
 const pendingCount = document.getElementById("pending-count");
 const ledgerBody = document.getElementById("ledger-body");
-const agentWalletEl = document.getElementById("agent-wallet");
+const walletBadge = document.getElementById("wallet-badge");
 
 // --- view toggle ---
 document.querySelectorAll(".toggle-btn").forEach((btn) => {
@@ -62,6 +62,7 @@ askForm.addEventListener("submit", async (e) => {
     addMessage("agent", `<div class="bubble">Swapped ${entry.result.swapped} ${entry.result.from} → ${entry.result.received} ${entry.result.to}<br>${statusLine(entry)}</div>`);
   }
   refreshLedger();
+  loadAgentWallet();
 });
 
 attackBtn.addEventListener("click", async () => {
@@ -69,6 +70,7 @@ attackBtn.addEventListener("click", async () => {
   const { entry } = await res.json();
   addMessage("agent", `<div class="bubble">⚠️ system event: an unregistered tool call was attempted.<br>❌ blocked — not a permitted action<br>${statusLine(entry)}</div>`);
   refreshLedger();
+  loadAgentWallet();
 });
 
 function escapeHtml(str) {
@@ -113,6 +115,7 @@ async function refreshPending() {
         body: JSON.stringify({ id: btn.dataset.id, approved: btn.dataset.approve === "true" }),
       });
       refreshApprover();
+      loadAgentWallet();
     });
   });
 }
@@ -136,9 +139,11 @@ async function refreshLedger() {
 
 async function loadAgentWallet() {
   const res = await fetch("/api/agent");
-  const { pubkey } = await res.json();
-  agentWalletEl.textContent = `Agent wallet: ${pubkey}`;
+  const { pubkey, balance } = await res.json();
+  const short = `${pubkey.slice(0, 4)}…${pubkey.slice(-4)}`;
+  walletBadge.innerHTML = `${short} &middot; <span class="balance">${balance.toFixed(5)} SOL</span>`;
 }
 
 loadAgentWallet();
 refreshLedger();
+setInterval(loadAgentWallet, 5000); // balance only moves from tiny tx fees, but keep it honest

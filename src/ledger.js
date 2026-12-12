@@ -30,6 +30,12 @@ export async function getAgentPublicKey() {
   return keypair.publicKey.toBase58();
 }
 
+export async function getAgentBalance() {
+  const keypair = await getKeypair();
+  const lamports = await connection.getBalance(keypair.publicKey);
+  return Number(lamports) / 1_000_000_000;
+}
+
 // Signs `record` (with the harness's own key) and publishes it to Solana devnet.
 // Returns the real transaction signature and a link anyone can open to check it.
 export async function recordDecision(record) {
