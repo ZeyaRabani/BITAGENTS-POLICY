@@ -77,15 +77,30 @@ this event yet, including the organizers.
 
 What confidential compute is *for*, though, is exactly this use case: computing on a
 piece of private data (a buyer's real location) and only ever exposing the verdict, not
-the input. We built that property for real, just not with hardware isolation — the
-check runs in plain server code (`src/location.js`), but the raw claim is never written
-to our own local decision log, never included in the signed Solana record
-(`verify_location`'s `redactArgs` strips it before anything is published), and isn't
-kept once the verdict is produced. What's missing versus real confidential compute is
-the *attestation* that this exact code, unmodified, is what actually ran — today you're
-trusting our source code for that, not a hardware proof. The honest upgrade path, once
-attestation is usable, is to run `src/location.js` inside an enclave that signs its own
-attestation alongside the verdict.
+the input. We built that property for real, just not with hardware isolation.
+
+**The enclave boundary, simulated (`src/enclave.ts`).** The location check and its
+signing key live in one isolated module. Nothing outside it — not the harness, not the
+Solana ledger code, not this README's author — can read that key or the raw claim once
+`runLocationCheckInEnclave()` returns. It takes the sensitive input in and returns only
+a signed verdict out: `{ verified, verifiedAt, enclavePublicKey, signature }`. Anyone can
+independently re-check that signature (`node scripts/verify-enclave.js`) without ever
+touching the key — the same "sign once, verify forever, by anyone" pattern as the Solana
+ledger, just for a second, independent trust boundary. That claim is also never written
+to our own local decision log or the signed Solana record — `verify_location`'s
+`redactArgs` strips it before anything is published.
+
+**What this does and doesn't prove.** It proves separation of duties: even a compromised
+harness process can't forge a verdict, because it never held the enclave's key. It does
+*not* prove hardware attestation — there's no proof here that this exact code, unmodified,
+is what produced the signature; today you're trusting our source code for that, not a
+chip's signed word. The real missing piece is attestation, and GCP Confidential Space can
+supply it today: a Confidential VM (AMD SEV-SNP / Intel TDX) runs this exact check as a
+container with a registered image digest, and on boot, Workload Identity Federation grants
+it access to a Cloud KMS signing key *only if* Google's own Attestation Verifier confirms
+genuine confidential hardware and a matching image hash. Swap `enclave.ts`'s local key for
+that gated KMS key, and the same signature now carries a hardware-backed guarantee anyone
+can check against Google's and AMD/Intel's public roots of trust, not just ours.
 
 ## What's real, not simulated
 
@@ -112,7 +127,7 @@ node scripts/setup-wallet.js   # generates the agent's devnet wallet (test-only 
 # fund it with devnet SOL (faucet.solana.com, or ask a human to run the faucet form)
 node scripts/setup-token.js    # creates the devUSDC mint + treasury wallet, one time
 node scripts/setup-ticket-mint.js   # creates the real devnet Ticket mint, one time
-node server.js
+npm start   # = node --import tsx server.js (tsx runs src/enclave.ts directly, no build step)
 ```
 
 Open `http://localhost:4100`. Toggle between **User view** (ask the agent things in
@@ -127,16 +142,21 @@ straight from devnet — no trust in this app's backend, just the public chain a
 agent's known public key. `node scripts/tamper-demo.js <tx-signature>` shows what
 happens if a record is altered after the fact: the signature check fails immediately.
 
+`node scripts/verify-enclave.js` independently re-checks the enclave's last signed
+location verdict, against the enclave's own public key — no trust in the harness needed.
+
 ## Stack
 
-Node.js, `@solana/web3.js`, Solana devnet + Memo + Token programs, Gemini API (function
-calling), Jupiter aggregator (live quotes, used by the second financial-agent scenario),
-Express, vanilla JS/CSS frontend.
+Node.js, TypeScript (`src/enclave.ts`, run directly via `tsx`, no build step),
+`@solana/web3.js`, Solana devnet + Memo + Token programs, Gemini API (function calling),
+Jupiter aggregator (live quotes, used by the second financial-agent scenario), Express,
+vanilla JS/CSS frontend.
 
 ## What's not built
 
 - Real hardware-attested confidential compute (see above — not usable by anyone yet).
-  Location verification runs as plain, honest server code, not inside an enclave.
+  `src/enclave.ts` simulates the *isolation boundary* (separate signing key, verdict-only
+  output) but runs as a plain Node module, not inside real confidential-compute hardware.
 - Mainnet execution — this is intentionally devnet-only; no real funds ever move.
 - A real geolocation source — the demo takes a self-reported country claim rather than
   a device GPS/IP signal, to keep the live demo reliable; the gating logic downstream

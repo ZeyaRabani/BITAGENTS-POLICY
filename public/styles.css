@@ -122,25 +122,71 @@ main {
 .view { display: none; }
 .view.active { display: block; }
 
-.event-card {
+.event-hero {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  background: var(--panel-2);
+  gap: 20px;
+  background: linear-gradient(135deg, rgba(153,69,255,0.18), rgba(20,241,149,0.08));
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 14px 18px;
-  margin-bottom: 14px;
-  font-size: 13px;
+  border-radius: 16px;
+  padding: 22px 26px;
+  margin-bottom: 18px;
 }
-.event-card strong { font-size: 14px; }
-.event-card span { color: var(--muted); }
+.event-hero-art {
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  background: var(--gradient);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  flex-shrink: 0;
+}
+.event-hero-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 4px;
+}
+.event-hero h2 { margin: 0; font-size: 21px; }
+.event-hero-meta { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+.buy-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+.buy-btn {
+  flex: 1;
+  min-width: 160px;
+  padding: 13px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.1s;
+}
+.buy-btn:hover { border-color: var(--purple); transform: translateY(-1px); }
+.standard-btn:hover { border-color: var(--amber); }
+.vip-btn:hover { border-color: var(--red); }
+
+.console-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+.console-header h3 { margin: 0; font-size: 14px; }
+.console-header .hint { margin: 0; font-size: 12px; }
 
 .console {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 12px;
-  min-height: 340px;
+  min-height: 160px;
   max-height: 440px;
   overflow-y: auto;
   padding: 18px;
@@ -148,6 +194,8 @@ main {
   flex-direction: column;
   gap: 14px;
 }
+
+.console-empty { color: var(--muted); font-size: 13px; margin: auto; }
 
 .msg { max-width: 80%; }
 .msg.you { align-self: flex-end; text-align: right; }

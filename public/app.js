@@ -19,12 +19,20 @@ document.querySelectorAll(".toggle-btn").forEach((btn) => {
 });
 
 function addMessage(role, html) {
+  consoleEl.querySelector(".console-empty")?.remove();
   const div = document.createElement("div");
   div.className = `msg ${role}`;
   div.innerHTML = html;
   consoleEl.appendChild(div);
   consoleEl.scrollTop = consoleEl.scrollHeight;
 }
+
+document.querySelectorAll(".buy-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    askInput.value = btn.dataset.prompt;
+    askForm.requestSubmit();
+  });
+});
 
 function statusLine(entry) {
   return `<span class="status-badge status-${entry.decision}">${entry.decision}</span>` +

@@ -36,13 +36,28 @@
 
   <!-- USER VIEW -->
   <div id="view-user" class="view active">
-    <div class="event-card">
-      <strong>Nova Ridge — The Harbor Lights Tour</strong>
-      <span>Manchester Arena · UK residents only · Standard 10 devUSDC · VIP 50 devUSDC</span>
+    <div class="event-hero">
+      <div class="event-hero-art">🎸</div>
+      <div class="event-hero-info">
+        <div class="event-hero-kicker">UK residents only</div>
+        <h2>Nova Ridge — The Harbor Lights Tour</h2>
+        <div class="event-hero-meta">Manchester Arena · 20 Jun 2027</div>
+      </div>
     </div>
-    <div class="console" id="console"></div>
+
+    <div class="buy-row">
+      <button class="buy-btn verify-btn" data-prompt="verify my location, I'm in the UK">📍 Verify my location</button>
+      <button class="buy-btn standard-btn" data-prompt="buy a standard ticket">🎫 Buy Standard — 10 devUSDC</button>
+      <button class="buy-btn vip-btn" data-prompt="buy a VIP ticket">⭐ Buy VIP — 50 devUSDC</button>
+    </div>
+
+    <div class="console-header">
+      <h3>Agent activity</h3>
+      <p class="hint">What the AI agent understood, and the signed on-chain receipt for every decision.</p>
+    </div>
+    <div class="console" id="console"><div class="console-empty">Use a button above, or type your own request below.</div></div>
     <form id="ask-form" class="ask-form">
-      <input id="ask-input" type="text" placeholder='Try: "verify my location, I&#39;m in the UK" or "buy a standard ticket"' autocomplete="off" />
+      <input id="ask-input" type="text" placeholder='Or type your own: "what&#39;s a VIP ticket cost?"' autocomplete="off" />
       <button type="submit">Send</button>
     </form>
     <button id="attack-btn" class="attack-btn">⚠ simulate a rogue, unregistered tool call (a bot bypassing the harness)</button>

@@ -2,6 +2,58 @@
   {
     "tool": "purchase_ticket",
     "args": {
+      "type": "standard"
+    },
+    "tier": 1,
+    "decision": "AUTO_APPROVED",
+    "result": {
+      "type": "standard",
+      "price": 10,
+      "ticketTxSignature": "2xHTanvVu3AqSs9ENKF1jwHF8xr6g9Av1RaAoYd69bZux1ByoLYoULgWixnEDzAMPFcApvo6MeiZRwJExnd3wtmT",
+      "ticketExplorerUrl": "https://explorer.solana.com/tx/2xHTanvVu3AqSs9ENKF1jwHF8xr6g9Av1RaAoYd69bZux1ByoLYoULgWixnEDzAMPFcApvo6MeiZRwJExnd3wtmT?cluster=devnet"
+    },
+    "timestamp": "2026-12-12T14:55:57.332Z",
+    "txSignature": "5WWnbBZB16uweUsrqUKfJngyjysBRNyxatjaD1No4aT6EYap66WZbw9qSEb7yMmG6nAtKtMHfF1NQXjm2hMxNXqs",
+    "explorerUrl": "https://explorer.solana.com/tx/5WWnbBZB16uweUsrqUKfJngyjysBRNyxatjaD1No4aT6EYap66WZbw9qSEb7yMmG6nAtKtMHfF1NQXjm2hMxNXqs?cluster=devnet",
+    "executed": true
+  },
+  {
+    "tool": "verify_location",
+    "args": {
+      "claimed_country": "[not published]"
+    },
+    "tier": 0,
+    "decision": "AUTO_LOGGED",
+    "result": {
+      "verified": true,
+      "enclaveAttestation": {
+        "enclavePublicKey": "4372a76b0348b337322fd567b62a8f699393d51afacb88527fde131952e39e52",
+        "signature": "0fe9f2c4279844295659373cf8b5385dd3a0b6e018fe4cef8b7b6700b8e5e73dfd58a3870c621e1d3b5f9897897755359b7a5c78dd1d1884f53fac896e8a2503"
+      }
+    },
+    "timestamp": "2026-12-12T14:55:50.768Z",
+    "txSignature": "4UpZj8d35adbVv2ofhYnBSjGX3Fq3DQxdvm4qF43uzY3exRXYJEJUyxg6F2SYTsVfGzA3BxxwumFdRFUFsTR96k",
+    "explorerUrl": "https://explorer.solana.com/tx/4UpZj8d35adbVv2ofhYnBSjGX3Fq3DQxdvm4qF43uzY3exRXYJEJUyxg6F2SYTsVfGzA3BxxwumFdRFUFsTR96k?cluster=devnet",
+    "executed": true
+  },
+  {
+    "tool": "verify_location",
+    "args": {
+      "claimed_country": "[not published]"
+    },
+    "tier": 0,
+    "decision": "AUTO_LOGGED",
+    "result": {
+      "verified": true
+    },
+    "timestamp": "2026-12-12T14:54:29.108Z",
+    "txSignature": "5mnSYXWWzKKKPsycUsqsRD1NKvG9Y2huxrLtzJJChfzR5HAUbvhNdVpMSNLaGG5grqS61MMq5a7AprmLaLG4L7o1",
+    "explorerUrl": "https://explorer.solana.com/tx/5mnSYXWWzKKKPsycUsqsRD1NKvG9Y2huxrLtzJJChfzR5HAUbvhNdVpMSNLaGG5grqS61MMq5a7AprmLaLG4L7o1?cluster=devnet",
+    "executed": true
+  },
+  {
+    "tool": "purchase_ticket",
+    "args": {
       "type": "vip"
     },
     "tier": 2,

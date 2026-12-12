@@ -3,3 +3,4 @@ node_modules/
 devnet-wallet.json
 treasury-wallet.json
 location-verification.json
+enclave-key.json

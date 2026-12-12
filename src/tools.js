@@ -81,7 +81,12 @@ export const tools = {
     // raw claim is never written to the signed record (see redactArgs
     // below) or kept anywhere once the verdict is produced.
     tier: () => 0,
-    run: async ({ claimed_country }) => ({ verified: checkLocation(claimed_country) }),
+    run: async ({ claimed_country }) => {
+      const { verified, enclavePublicKey, signature } = checkLocation(claimed_country);
+      // enclavePublicKey/signature are safe to publish — they prove the
+      // verdict came from the enclave boundary, without revealing the claim.
+      return { verified, enclaveAttestation: { enclavePublicKey, signature } };
+    },
     redactArgs: () => ({ claimed_country: "[not published]" }),
     schema: {
       name: "verify_location",
