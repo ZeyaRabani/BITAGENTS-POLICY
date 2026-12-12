@@ -23,3 +23,10 @@ export function isLocationVerified() {
     verifyEnclaveAttestation(attestation) // re-checked every time, not just trusted from disk
   );
 }
+
+// A verification is single-use: once a purchase goes through, it's consumed,
+// so the next purchase (by anyone, in any tab) needs a fresh GPS check again
+// instead of silently riding on a verification someone else already spent.
+export function consumeLocationVerification() {
+  if (existsSync(STATE_PATH)) writeFileSync(STATE_PATH, JSON.stringify({ verified: false }));
+}

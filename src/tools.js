@@ -4,7 +4,7 @@
 // execute on devnet (real SOL transfers, real devUSDC mint/transfer).
 import { getQuote } from "./jupiter.js";
 import { executeSwap, purchaseTicket, getAgentStatus } from "./onchain.js";
-import { checkLocation, isLocationVerified } from "./location.js";
+import { checkLocation, isLocationVerified, consumeLocationVerification } from "./location.js";
 import { readFileSync, existsSync } from "fs";
 
 const LOG_PATH = new URL("../decision-log.json", import.meta.url);
@@ -139,6 +139,7 @@ export const tools = {
         priceSol: TICKET_PRICE_SOL,
         record: { ...recordMeta, result },
       });
+      consumeLocationVerification();
       return { txSignature, explorerUrl, result };
     },
     schema: {
