@@ -1,0 +1,10 @@
+{
+  "name": "ticketgate-enclave",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "server.js",
+  "dependencies": {
+    "google-auth-library": "^9.14.1",
+    "@google-cloud/kms": "^4.3.0"
+  }
+}

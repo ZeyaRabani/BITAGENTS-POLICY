@@ -27,11 +27,48 @@ function addMessage(role, html) {
   consoleEl.scrollTop = consoleEl.scrollHeight;
 }
 
-document.querySelectorAll(".buy-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    askInput.value = btn.dataset.prompt;
-    askForm.requestSubmit();
-  });
+document.getElementById("verify-btn").addEventListener("click", () => {
+  if (!navigator.geolocation) {
+    addMessage("agent", `<div class="bubble">⚠️ This browser doesn't support location sharing.</div>`);
+    return;
+  }
+  addMessage("you", `<div class="bubble">📍 Share my location to verify I'm in the UK</div>`);
+  navigator.geolocation.getCurrentPosition(
+    async (pos) => {
+      const { latitude, longitude } = pos.coords;
+      const res = await fetch("/api/verify-location", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lat: latitude, lng: longitude }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        addMessage("agent", `<div class="bubble">⚠️ Request failed: ${escapeHtml(data.error || res.statusText)}</div>`);
+        return;
+      }
+      renderVerifyResult(data.entry);
+      refreshLedger();
+    },
+    () => addMessage("agent", `<div class="bubble">⚠️ Location permission denied — can't verify without it.</div>`)
+  );
+});
+
+function renderVerifyResult(entry) {
+  addMessage("agent", `<div class="translation">agent understood: verify_location(real GPS coordinates — not published)</div>`);
+  addMessage("agent", `<div class="bubble">${entry.result.verified ? "✅ Location verified — you can buy a ticket for the next 10 minutes." : "❌ Not verified — this event is UK residents only."}<br>${statusLine(entry)}</div>`);
+}
+
+document.getElementById("buy-btn").addEventListener("click", async () => {
+  addMessage("you", `<div class="bubble">Buy a ticket</div>`);
+  const res = await fetch("/api/buy-ticket", { method: "POST" });
+  const data = await res.json();
+  if (!res.ok) {
+    addMessage("agent", `<div class="bubble">⚠️ Request failed: ${escapeHtml(data.error || "couldn't process that")}</div>`);
+    return;
+  }
+  renderEntry("purchase_ticket", {}, data.entry);
+  refreshLedger();
+  loadAgentWallet();
 });
 
 function statusLine(entry) {
@@ -62,9 +99,15 @@ askForm.addEventListener("submit", async (e) => {
     return;
   }
 
-  const { tool, args } = data.translated;
-  const entry = data.entry;
-  addMessage("agent", `<div class="translation">agent understood: ${tool}(${escapeHtml(JSON.stringify(args))})</div>`);
+  renderEntry(data.translated.tool, data.translated.args, data.entry);
+  refreshLedger();
+  loadAgentWallet();
+});
+
+function renderEntry(tool, args, entry) {
+  if (tool !== "verify_location") {
+    addMessage("agent", `<div class="translation">agent understood: ${tool}(${escapeHtml(JSON.stringify(args))})</div>`);
+  }
 
   if (entry.decision === "PENDING_APPROVAL") {
     addMessage("agent", `<div class="bubble">This exceeds the auto-approval limit — sending to the policy owner for approval.<br>${statusLine(entry)}</div>`);
@@ -80,13 +123,11 @@ askForm.addEventListener("submit", async (e) => {
       .join("<br>");
     addMessage("agent", `<div class="bubble">${rows || "No recent activity."}<br>${statusLine(entry)}</div>`);
   } else if (tool === "verify_location") {
-    addMessage("agent", `<div class="bubble">${entry.result.verified ? "✅ Location verified — you can buy a ticket for the next 10 minutes." : "❌ Not verified — this event is UK residents only."}<br>${statusLine(entry)}</div>`);
+    renderVerifyResult(entry);
   } else if (tool === "purchase_ticket") {
-    addMessage("agent", `<div class="bubble">🎟️ Bought a ${entry.result.type} ticket for ${entry.result.price} devUSDC.<br>${statusLine(entry)}<br><a class="tx-link" href="${entry.result.ticketExplorerUrl}" target="_blank" rel="noopener">view ticket mint on-chain ↗</a></div>`);
+    addMessage("agent", `<div class="bubble">🎟️ Bought a ticket for ${entry.result.price} SOL.<br>${statusLine(entry)}<br><a class="tx-link" href="${entry.result.ticketExplorerUrl}" target="_blank" rel="noopener">view ticket mint on-chain ↗</a></div>`);
   }
-  refreshLedger();
-  loadAgentWallet();
-});
+}
 
 attackBtn.addEventListener("click", async () => {
   const res = await fetch("/api/attack", { method: "POST" });

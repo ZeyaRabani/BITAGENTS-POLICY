@@ -30,7 +30,10 @@ export async function translate(userMessage) {
   const model = getModel();
   const result = await model.generateContent(
     `You translate a user's request into a tool call. Only use the tools you've ` +
-      `been given. If the request doesn't match any available tool, don't call anything.\n\n` +
+      `been given, and only their declared parameters — never assume a tool takes ` +
+      `more options than its schema lists. If the request doesn't match any ` +
+      `available tool, don't call anything. Never ask a clarifying question; call ` +
+      `the closest matching tool directly.\n\n` +
       `User said: "${userMessage}"`
   );
 

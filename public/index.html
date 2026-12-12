@@ -28,27 +28,32 @@
 
 <section class="explainer">
   <div class="tier tier-0"><span class="dot"></span> Checking info — no risk, happens instantly.</div>
-  <div class="tier tier-1"><span class="dot"></span> Standard ticket — auto-executes once your location is verified.</div>
-  <div class="tier tier-2"><span class="dot"></span> VIP ticket — pauses for a human (anti-bot review) to approve.</div>
+  <div class="tier tier-1"><span class="dot"></span> Ticket purchase — auto-executes, but only once your real GPS location is verified.</div>
+  <div class="tier tier-2"><span class="dot"></span> Unregistered tool calls — rejected outright by the harness, signed and logged.</div>
 </section>
 
 <main>
 
   <!-- USER VIEW -->
   <div id="view-user" class="view active">
-    <div class="event-hero">
-      <div class="event-hero-art">🎸</div>
-      <div class="event-hero-info">
-        <div class="event-hero-kicker">UK residents only</div>
-        <h2>Nova Ridge — The Harbor Lights Tour</h2>
-        <div class="event-hero-meta">Manchester Arena · 20 Jun 2027</div>
+    <h2 class="listing-title">On sale now</h2>
+    <div class="event-grid">
+      <div class="event-card-live" id="event-live">
+        <div class="event-card-art">🎸</div>
+        <div class="event-card-body">
+          <div class="event-card-kicker">once in a lifetime &middot; UK residents only</div>
+          <h3>Nova Ridge — Final Show, Ever</h3>
+          <div class="event-card-meta">Wembley Stadium, London &middot; 20 Jun 2027 &middot; 1 SOL</div>
+          <div class="buy-row">
+            <button id="verify-btn" class="buy-btn verify-btn">📍 Verify my location</button>
+            <button id="buy-btn" class="buy-btn standard-btn">🎫 Buy ticket — 1 SOL</button>
+          </div>
+        </div>
       </div>
-    </div>
-
-    <div class="buy-row">
-      <button class="buy-btn verify-btn" data-prompt="verify my location, I'm in the UK">📍 Verify my location</button>
-      <button class="buy-btn standard-btn" data-prompt="buy a standard ticket">🎫 Buy Standard — 10 devUSDC</button>
-      <button class="buy-btn vip-btn" data-prompt="buy a VIP ticket">⭐ Buy VIP — 50 devUSDC</button>
+      <div class="event-card-soon"><div class="event-card-art">🎻</div><h4>Juniper Vale</h4><span>Coming soon</span></div>
+      <div class="event-card-soon"><div class="event-card-art">🎹</div><h4>The Low Season</h4><span>Coming soon</span></div>
+      <div class="event-card-soon"><div class="event-card-art">🥁</div><h4>Static Parade</h4><span>Coming soon</span></div>
+      <div class="event-card-soon"><div class="event-card-art">🎺</div><h4>Halide</h4><span>Coming soon</span></div>
     </div>
 
     <div class="console-header">
@@ -57,7 +62,7 @@
     </div>
     <div class="console" id="console"><div class="console-empty">Use a button above, or type your own request below.</div></div>
     <form id="ask-form" class="ask-form">
-      <input id="ask-input" type="text" placeholder='Or type your own: "what&#39;s a VIP ticket cost?"' autocomplete="off" />
+      <input id="ask-input" type="text" placeholder='Or type your own: "check status"' autocomplete="off" />
       <button type="submit">Send</button>
     </form>
     <button id="attack-btn" class="attack-btn">⚠ simulate a rogue, unregistered tool call (a bot bypassing the harness)</button>

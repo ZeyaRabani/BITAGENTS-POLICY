@@ -8,57 +8,57 @@
 ## The use case
 
 Big tours sell out to resellers and overseas bots within seconds, because anyone,
-anywhere, can buy. TicketGate is an AI ticket-buying agent for a real artist's show that
-will only sell to buyers who can show they're genuinely in the UK — without ever
-publishing *where* they actually are.
+anywhere, can buy. TicketGate is a static, Ticketmaster-style listing page with one real,
+buyable show — a fictional artist's "final show, ever" — that will only sell to buyers who
+can prove they're genuinely in the UK, using their actual GPS location (not an IP lookup a
+VPN can spoof), without ever publishing *where* they actually are.
 
-- *"What's a VIP ticket cost?"* → instant answer, no friction, nothing to approve or verify.
-- *"Verify my location, I'm in the UK"* → the harness checks the claim, but only ever
-  publishes the yes/no verdict. The claim itself is never written to the ledger or kept
-  anywhere once the verdict is produced.
-- *"Buy a standard ticket"* → auto-executes, but **only** if location was verified in the
-  last 10 minutes — otherwise the harness blocks it outright, signed and logged, same as
-  any other refused action.
-- *"Buy a VIP ticket"* → bigger purchase, so it pauses for a human (the venue's anti-bot
-  reviewer) to approve, even though location is already verified.
+- Click **Verify my location** → the browser's real Geolocation API supplies GPS
+  coordinates, checked against the UK's bounds inside an isolated signing boundary. Only
+  the yes/no verdict is ever published or logged — the coordinates themselves never are.
+- Click **Buy ticket (1 SOL)** → auto-executes, but **only** if location was verified in
+  the last 10 minutes — otherwise the harness blocks it outright, signed and logged, same
+  as any other refused action.
+- The **"simulate a rogue, unregistered tool call"** button shows a second, distinct kind
+  of block: an action that never goes through the harness's own tool registry at all —
+  caught and rejected before it's even tiered.
 
 ## How it works
 
 ```
-[Buyer]                                       [Anti-bot reviewer]
-  |  "verify my location, I'm in the UK"            |
-  v                                                  |
-[Gemini — translation only]
-  |  verify_location(claimed_country: "UK")
+[Buyer]
+  |  clicks "Verify my location" -> browser Geolocation API -> real lat/lng
   v
 [Policy harness — plain code, not AI, fixed rules]
   |
-  +-- Tier 0, just checking -----------------------> verdict only, raw claim never stored/published
+  +-- Tier 0, verify_location --------> enclave signs a verdict; raw coordinates never
+  |                                     stored or published, only the verdict is
   |
-  +-- Tier 1, standard ticket, gated --------------> BLOCKED if not verified; else signed + logged
+  +-- Tier 1, purchase_ticket, gated -> BLOCKED if not verified; else signed + logged,
+  |                                     1 SOL transferred, 1 Ticket token minted
   |
-  +-- Tier 2, VIP ticket, gated -------------------> PAUSES ---> appears in reviewer queue
-                                                              |
-                                                     approved -> executes, signed, logged
-                                                     rejected -> nothing executes, still logged
+  +-- unregistered tool call ---------> rejected outright, before tiering even runs
   |
   v
 [Solana devnet ledger — permanent, public, independently checkable]
 ```
 
-The AI's only job is translating a messy sentence into a structured instruction. It has
-no knowledge of tiers, gating, or the ledger, and it never decides what's allowed — that's
-the harness's job, written in plain deterministic code. Every outcome, including blocked
-ones, is hashed, signed with the agent's own key, and published as a Solana transaction —
-but a tool can declare which of its own arguments are sensitive (`redactArgs`), and the
-harness publishes only what that tool allows. For `verify_location`, that's never the
-claimed location itself, only the verdict.
+The buy/verify buttons call the harness directly — no AI in that path, since a button
+click is already a structured action, not a sentence to interpret. A second, free-text
+input still exists (and a separate, untouched financial-agent scenario, see below) where
+Gemini's only job is translating a messy sentence into a structured instruction; it has no
+knowledge of tiers, gating, or the ledger, and never decides what's allowed — that's the
+harness's job. Every outcome, including blocked ones, is hashed, signed with the agent's
+own key, and published as a Solana transaction — but a tool can declare which of its own
+arguments are sensitive (`redactArgs`), and the harness publishes only what that tool
+allows. For `verify_location`, that's never the raw coordinates themselves, only the
+verdict.
 
 **Example verification evidence (live on Solana devnet):**
-- [Blocked: ticket purchase attempted before location was verified](https://explorer.solana.com/tx/YY68mM3utmxqRAR57i2UGqJo1HjyGMkAsneScskHfKuNbRvDgNrJoWtVoFaJL4e9TXrEjbB5WZNfTgtueQXevi1?cluster=devnet)
-- [Location verified — note the published record contains no location, only the verdict](https://explorer.solana.com/tx/2v3Rcxt1rDrR9NxTzHXa2bo6unR6LegkLVvpw2C8N8DC57t1GUboDejKm6NQZ2J5gZXEHUpnKube77mipPmDvAdK?cluster=devnet)
-- [Standard ticket, auto-executed on devnet](https://explorer.solana.com/tx/tgszmKvwtiwsNHE5SD2x3i3JqGb6t5poS8ewDLnbWjEpQSRZx8CgZcXfnYCJxBJJRYXjhUK2E6H5Qhjw7XACgY2?cluster=devnet)
-- [VIP ticket, paused then human-approved](https://explorer.solana.com/tx/2uDtLR9X6ft67P9bHBCa2He5FET4xZaVk4D9ctEf3b9GVvDMnMk5YrbHq9iL5HJgSbabgmQzUv7D8UPHhkzS9uRR?cluster=devnet)
+- [Blocked: an unregistered tool call, rejected outside the harness entirely](https://explorer.solana.com/tx/3haUjcpUx7FAABfjcoV5wsQPN3kRRLzFfd69nxKnFQHmTum3vovt66tUKXRwYnXHS25RydM9kyzDFLkGm7kMJsWa?cluster=devnet)
+- [Blocked: ticket purchase attempted before location was verified](https://explorer.solana.com/tx/5ir2QaFuisA2d4DRsMf3ozG6vT6zaRQh5CbPjhhPgYZ2d7ZDw548FfmcvmqLyuDPgGeBxf26QKqyKwCdFW7WqD5S?cluster=devnet)
+- [Location verified from real GPS coordinates — note the published record contains no coordinates, only the verdict](https://explorer.solana.com/tx/4UbTtRkRAUjqimJzgTXrUDaRNxgNjPz72S5hH2gE3p7TW2xbBMsDN2CVotU9EwJ8efSDMr68RE5ZD4sNKcF6MnWr?cluster=devnet)
+- [Ticket purchased, auto-executed on devnet for 1 real SOL](https://explorer.solana.com/tx/5WWnbBZB16uweUsrqUKfJngyjysBRNyxatjaD1No4aT6EYap66WZbw9qSEb7yMmG6nAtKtMHfF1NQXjm2hMxNXqs?cluster=devnet)
 
 Open any link above: the memo field contains the tool, (redacted, where sensitive)
 arguments, tier, decision, a SHA-256 hash of the record, and the agent's own signature
@@ -107,11 +107,12 @@ can check against Google's and AMD/Intel's public roots of trust, not just ours.
 - **Translation** — Gemini (`gemini-3.8-flash`), function-calling only, no policy knowledge.
 - **Location gating** — a real precondition enforced by the harness, not a UI nicety: an
   unverified purchase is genuinely refused and signed as blocked, every time.
-- **Ticket purchases actually execute on devnet** — a buyer's real devUSDC (a devnet SPL
-  token we mint ourselves, since real USDC has no faucet or liquidity on devnet) is
-  really transferred to a treasury wallet, and a real **Ticket** SPL token is really
+- **Ticket purchases actually execute on devnet** — a buyer's real SOL (1 SOL per ticket)
+  is really transferred to a treasury wallet, and a real **Ticket** SPL token is really
   minted back to them. Both balances are read live from the chain, nothing bookkept
   locally.
+- **Location verification uses real GPS** — the browser's actual Geolocation API, not a
+  self-reported claim or an IP lookup a VPN could fake.
 - **Policy tiers, gating, approval queue, ledger** — real logic, no mocks.
 - **The ledger itself** — real, signed Solana **devnet** transactions via the Memo program.
 - **A second agent, same unmodified harness** — `get_price`/`swap`/`check_status` (a
@@ -158,8 +159,8 @@ vanilla JS/CSS frontend.
   `src/enclave.ts` simulates the *isolation boundary* (separate signing key, verdict-only
   output) but runs as a plain Node module, not inside real confidential-compute hardware.
 - Mainnet execution — this is intentionally devnet-only; no real funds ever move.
-- A real geolocation source — the demo takes a self-reported country claim rather than
-  a device GPS/IP signal, to keep the live demo reliable; the gating logic downstream
-  of that claim (block vs. verify vs. redact) is unaffected by how the claim arrives.
+- A real country-boundary check — the enclave uses a simple UK lat/lng bounding box, not
+  an actual coastline polygon, so a few border-adjacent coordinates near the edge of the
+  box could misclassify; good enough to prove the "real GPS, redacted, signed" pattern.
 - A real liquidity-routed swap for the financial-agent scenario — Jupiter has no devnet
   pools, so devUSDC is minted/held by a treasury wallet we control.

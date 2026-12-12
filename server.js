@@ -47,6 +47,30 @@ app.post("/api/ask", async (req, res) => {
   }
 });
 
+// Called directly by the "Verify my location" button with real coordinates
+// from the browser's Geolocation API — bypasses the NL translation layer
+// since this is a direct UI action, not a typed sentence.
+app.post("/api/verify-location", async (req, res) => {
+  try {
+    const { lat, lng } = req.body;
+    const entry = await handleRequest("verify_location", { lat, lng });
+    res.json({ entry });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Called directly by the "Buy ticket" button — a direct UI action, not a
+// typed sentence, so it skips the NL translation layer too.
+app.post("/api/buy-ticket", async (req, res) => {
+  try {
+    const entry = await handleRequest("purchase_ticket", {});
+    res.json({ entry });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 app.post("/api/attack", async (req, res) => {
   try {
     const entry = await handleRequest("withdraw_to_unknown_wallet", { amount: 10 });

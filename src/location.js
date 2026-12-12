@@ -8,8 +8,8 @@ import { runLocationCheckInEnclave, verifyEnclaveAttestation } from "./enclave.t
 const STATE_PATH = new URL("../location-verification.json", import.meta.url);
 const VALID_FOR_MS = 10 * 60 * 1000; // a verification session lasts 10 minutes
 
-export function checkLocation(claimedCountry) {
-  const attestation = runLocationCheckInEnclave(claimedCountry);
+export function checkLocation(lat, lng) {
+  const attestation = runLocationCheckInEnclave(lat, lng);
   writeFileSync(STATE_PATH, JSON.stringify(attestation));
   return attestation;
 }

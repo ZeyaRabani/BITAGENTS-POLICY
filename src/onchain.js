@@ -57,19 +57,16 @@ export async function getAgentTokenBalance() {
   return Number(value.uiAmount ?? 0);
 }
 
-// Buyer pays `price` devUSDC to the treasury, and the treasury mints 1 real
-// Ticket token (0 decimals — each unit is one ticket) back to the buyer.
-export async function purchaseTicket({ price }) {
+// Buyer pays `priceSol` real SOL to the treasury, and the treasury mints 1
+// real Ticket token (0 decimals — each unit is one ticket) back to the buyer.
+export async function purchaseTicket({ priceSol }) {
   const agent = await getKeypair();
   const treasury = await getTreasury();
-  const mint = new PublicKey(tokenConfig.mint);
-  const agentAta = new PublicKey(tokenConfig.agentAta);
-  const treasuryAta = new PublicKey(tokenConfig.treasuryAta);
   const ticketMint = new PublicKey(tokenConfig.ticketMint);
   const agentTicketAta = new PublicKey(tokenConfig.agentTicketAta);
 
   const transaction = new Transaction().add(
-    createTransferCheckedInstruction(agentAta, mint, treasuryAta, agent.publicKey, BigInt(Math.round(price * 10 ** tokenConfig.decimals)), tokenConfig.decimals),
+    SystemProgram.transfer({ fromPubkey: agent.publicKey, toPubkey: treasury.publicKey, lamports: Math.round(priceSol * 1_000_000_000) }),
     createMintToInstruction(ticketMint, agentTicketAta, treasury.publicKey, 1n)
   );
   transaction.feePayer = agent.publicKey;

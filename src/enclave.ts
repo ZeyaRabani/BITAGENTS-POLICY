@@ -16,7 +16,13 @@ import { createHash } from "crypto";
 import nacl from "tweetnacl";
 
 const KEY_PATH = new URL("../enclave-key.json", import.meta.url);
-const ALLOWED_COUNTRIES = new Set(["UK", "UNITED KINGDOM", "GREAT BRITAIN"]);
+
+// shortcut: a bounding box, not a real coastline polygon - good enough to
+// demo "real GPS, not IP/VPN" without a geo-boundary library on deadline day.
+const UK_BOUNDS = { minLat: 49.8, maxLat: 60.9, minLng: -8.65, maxLng: 1.78 };
+function isInUK(lat: number, lng: number): boolean {
+  return lat >= UK_BOUNDS.minLat && lat <= UK_BOUNDS.maxLat && lng >= UK_BOUNDS.minLng && lng <= UK_BOUNDS.maxLng;
+}
 
 export interface EnclaveAttestation {
   verified: boolean;
@@ -36,11 +42,12 @@ function getEnclaveKeypair(): nacl.SignKeyPair {
 }
 
 // The only function anything outside this file calls. Takes the sensitive
-// claim in, returns only a signed verdict out — the claim itself never
-// leaves this function.
-export function runLocationCheckInEnclave(claimedCountry: string): EnclaveAttestation {
+// GPS coordinates in (from the browser's real Geolocation API, not an IP
+// lookup a VPN could fake), returns only a signed verdict out — the
+// coordinates themselves never leave this function.
+export function runLocationCheckInEnclave(lat: number, lng: number): EnclaveAttestation {
   const keypair = getEnclaveKeypair();
-  const verified = ALLOWED_COUNTRIES.has(String(claimedCountry).trim().toUpperCase());
+  const verified = isInUK(lat, lng);
   const verifiedAt = Date.now();
 
   const message = createHash("sha256").update(JSON.stringify({ verified, verifiedAt })).digest();

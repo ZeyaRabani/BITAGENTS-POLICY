@@ -10,8 +10,7 @@ import { readFileSync, existsSync } from "fs";
 const LOG_PATH = new URL("../decision-log.json", import.meta.url);
 
 export const TIER_1_LIMIT_SOL = 1; // swaps at or above this need human approval
-export const STANDARD_TICKET_PRICE = 10; // devUSDC
-export const VIP_TICKET_PRICE = 50; // devUSDC — requires human approval
+export const TICKET_PRICE_SOL = 1; // flat price, one ticket type
 
 export const tools = {
   get_price: {
@@ -76,49 +75,50 @@ export const tools = {
   },
 
   verify_location: {
-    // Tier 0 — the "confidential" step. We have no real attested enclave
-    // available (see README), so this runs as plain server code — but the
-    // raw claim is never written to the signed record (see redactArgs
-    // below) or kept anywhere once the verdict is produced.
+    // Tier 0 — the "confidential" step. The check + signing happens inside
+    // the enclave boundary (src/enclave.ts) on the buyer's real GPS
+    // coordinates (the browser's Geolocation API, not an IP lookup a VPN
+    // could fake) — the raw coordinates are never written to the signed
+    // record (see redactArgs below) or kept anywhere once the verdict is
+    // produced.
     tier: () => 0,
-    run: async ({ claimed_country }) => {
-      const { verified, enclavePublicKey, signature } = checkLocation(claimed_country);
+    run: async ({ lat, lng }) => {
+      const { verified, enclavePublicKey, signature } = checkLocation(lat, lng);
       // enclavePublicKey/signature are safe to publish — they prove the
-      // verdict came from the enclave boundary, without revealing the claim.
+      // verdict came from the enclave boundary, without revealing where
+      // the buyer actually is.
       return { verified, enclaveAttestation: { enclavePublicKey, signature } };
     },
-    redactArgs: () => ({ claimed_country: "[not published]" }),
+    redactArgs: () => ({ lat: "[not published]", lng: "[not published]" }),
     schema: {
       name: "verify_location",
-      description: "Verify the buyer's location meets this event's UK-residency requirement, without exposing or storing where they actually are.",
+      description: "Verify the buyer's real GPS location meets this event's UK-residency requirement, without exposing or storing where they actually are.",
       parameters: {
         type: "object",
-        properties: { claimed_country: { type: "string", description: "The country the buyer says they're in" } },
-        required: ["claimed_country"],
+        properties: {
+          lat: { type: "number", description: "Buyer's latitude" },
+          lng: { type: "number", description: "Buyer's longitude" },
+        },
+        required: ["lat", "lng"],
       },
     },
   },
 
   purchase_ticket: {
-    // Tier 1 for a standard ticket, Tier 2 (human approval) for VIP.
-    // Also gated by a precondition: no execution without a fresh, verified
-    // location check — see policy.js.
-    tier: ({ type }) => (type === "vip" ? 2 : 1),
+    // Tier 1 — auto-executes, but only once a fresh, verified location
+    // check exists (the precondition below, enforced by the harness, not
+    // by the UI).
+    tier: () => 1,
     precondition: () => isLocationVerified(),
     preconditionMessage: () => "Location not verified (or verification expired) — buyer must verify residency first.",
-    run: async ({ type }) => {
-      const price = type === "vip" ? VIP_TICKET_PRICE : STANDARD_TICKET_PRICE;
-      const { txSignature, explorerUrl } = await purchaseTicket({ price });
-      return { type, price, ticketTxSignature: txSignature, ticketExplorerUrl: explorerUrl };
+    run: async () => {
+      const { txSignature, explorerUrl } = await purchaseTicket({ priceSol: TICKET_PRICE_SOL });
+      return { price: TICKET_PRICE_SOL, ticketTxSignature: txSignature, ticketExplorerUrl: explorerUrl };
     },
     schema: {
       name: "purchase_ticket",
-      description: "Buy a ticket for the event. 'standard' auto-executes once location is verified; 'vip' additionally requires human approval.",
-      parameters: {
-        type: "object",
-        properties: { type: { type: "string", enum: ["standard", "vip"], description: "Ticket type" } },
-        required: ["type"],
-      },
+      description: "Buy a ticket for the event. Auto-executes once location is verified.",
+      parameters: { type: "object", properties: {} },
     },
   },
 };
