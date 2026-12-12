@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Agents Policy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark"></span>
+    <div>
+      <h1>Agents Policy</h1>
+      <p class="subtitle">Verifiable, policy-enforced AI agent actions on Solana</p>
+    </div>
+  </div>
+  <div class="view-toggle" role="tablist">
+    <button class="toggle-btn active" data-view="user">👤 User view</button>
+    <button class="toggle-btn" data-view="approver">🛡️ Approver view</button>
+  </div>
+</header>
+
+<section class="explainer">
+  <div class="tier tier-0"><span class="dot"></span> Just looking — no risk, happens instantly.</div>
+  <div class="tier tier-1"><span class="dot"></span> Small &amp; expected — happens instantly, but a receipt is written.</div>
+  <div class="tier tier-2"><span class="dot"></span> Big or unusual — the agent pauses and asks a human first.</div>
+</section>
+
+<main>
+
+  <!-- USER VIEW -->
+  <div id="view-user" class="view active">
+    <div class="console" id="console"></div>
+    <form id="ask-form" class="ask-form">
+      <input id="ask-input" type="text" placeholder='Try: "what&#39;s SOL worth in USDC?" or "swap 0.5 SOL for USDC"' autocomplete="off" />
+      <button type="submit">Send</button>
+    </form>
+    <button id="attack-btn" class="attack-btn">⚠ simulate a rogue, unregistered tool call</button>
+  </div>
+
+  <!-- APPROVER VIEW -->
+  <div id="view-approver" class="view">
+    <div class="approver-header">
+      <h2>Pending Approvals <span id="pending-count" class="count">0</span></h2>
+      <p class="hint">Only the policy owner can authorize Tier 2 actions. Every decision is recorded in the ledger.</p>
+    </div>
+    <div id="pending-list" class="pending-list"></div>
+
+    <div class="ledger-header">
+      <h2>On-Chain Ledger</h2>
+      <p class="hint">Every row is signed and public — anyone can check it's real, not just us. <span class="proof-tag">✓ proof</span></p>
+    </div>
+    <table class="ledger">
+      <thead>
+        <tr><th>Time</th><th>Tool</th><th>Args</th><th>Tier</th><th>Decision</th><th>Tx</th></tr>
+      </thead>
+      <tbody id="ledger-body"></tbody>
+    </table>
+  </div>
+
+</main>
+
+<footer>
+  <span id="agent-wallet"></span>
+  <span class="tagline">Trust the policy. Verify the proof.</span>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>

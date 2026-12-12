@@ -1,5 +1,56 @@
 [
   {
+    "tool": "swap",
+    "args": {
+      "from": "SOL",
+      "amount": 5,
+      "to": "USDC"
+    },
+    "tier": 2,
+    "decision": "HUMAN_APPROVED",
+    "result": {
+      "swapped": 5,
+      "from": "SOL",
+      "to": "USDC",
+      "received": 741.6
+    },
+    "timestamp": "2026-12-12T13:49:31.978Z",
+    "txSignature": "2cpyWrCpN4Atsodw6geiz8WpwuAN2f1PwyhHs6Sxr8Ab5WSmW921PZomZ45NbFWah2YThYNRVoeUXC9cZHJEwtXo",
+    "explorerUrl": "https://explorer.solana.com/tx/2cpyWrCpN4Atsodw6geiz8WpwuAN2f1PwyhHs6Sxr8Ab5WSmW921PZomZ45NbFWah2YThYNRVoeUXC9cZHJEwtXo?cluster=devnet",
+    "executed": true
+  },
+  {
+    "tool": "swap",
+    "args": {
+      "from": "SOL",
+      "amount": 5,
+      "to": "USDC"
+    },
+    "tier": 2,
+    "decision": "PENDING_APPROVAL",
+    "timestamp": "2026-12-12T13:49:23.225Z",
+    "txSignature": "5aM9sK2WUd1sz9phGXkSvsScYGS9q7QW6aUzoJ8L7txYERqYn3VPv3o9vM6Rp5thtKyhfNL8eT9Hpj1CysYAhkZD",
+    "explorerUrl": "https://explorer.solana.com/tx/5aM9sK2WUd1sz9phGXkSvsScYGS9q7QW6aUzoJ8L7txYERqYn3VPv3o9vM6Rp5thtKyhfNL8eT9Hpj1CysYAhkZD?cluster=devnet",
+    "executed": false
+  },
+  {
+    "tool": "get_price",
+    "args": {
+      "to": "USDC",
+      "from": "SOL"
+    },
+    "tier": 0,
+    "decision": "AUTO_LOGGED",
+    "result": {
+      "pair": "SOL/USDC",
+      "price": 148.32
+    },
+    "timestamp": "2026-12-12T13:49:09.888Z",
+    "txSignature": "2K2YVvAFSXNrVtgZkAcw5vWPV6qDJCLVjya97ALrZLvFcUcA1DCg9Pmas9AEiKWoMn4W3QxDDcqWEDCTqWLJTYwj",
+    "explorerUrl": "https://explorer.solana.com/tx/2K2YVvAFSXNrVtgZkAcw5vWPV6qDJCLVjya97ALrZLvFcUcA1DCg9Pmas9AEiKWoMn4W3QxDDcqWEDCTqWLJTYwj?cluster=devnet",
+    "executed": true
+  },
+  {
     "tool": "withdraw_to_unknown_wallet",
     "args": {
       "amount": 10

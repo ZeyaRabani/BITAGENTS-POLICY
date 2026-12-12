@@ -1,0 +1,144 @@
+const consoleEl = document.getElementById("console");
+const askForm = document.getElementById("ask-form");
+const askInput = document.getElementById("ask-input");
+const attackBtn = document.getElementById("attack-btn");
+const pendingList = document.getElementById("pending-list");
+const pendingCount = document.getElementById("pending-count");
+const ledgerBody = document.getElementById("ledger-body");
+const agentWalletEl = document.getElementById("agent-wallet");
+
+// --- view toggle ---
+document.querySelectorAll(".toggle-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".toggle-btn").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(`view-${btn.dataset.view}`).classList.add("active");
+    if (btn.dataset.view === "approver") refreshApprover();
+  });
+});
+
+function addMessage(role, html) {
+  const div = document.createElement("div");
+  div.className = `msg ${role}`;
+  div.innerHTML = html;
+  consoleEl.appendChild(div);
+  consoleEl.scrollTop = consoleEl.scrollHeight;
+}
+
+function statusLine(entry) {
+  return `<span class="status-badge status-${entry.decision}">${entry.decision}</span>` +
+    `<a class="tx-link" href="${entry.explorerUrl}" target="_blank" rel="noopener">view on-chain ↗</a>`;
+}
+
+askForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const message = askInput.value.trim();
+  if (!message) return;
+  askInput.value = "";
+  addMessage("you", `<div class="bubble">${escapeHtml(message)}</div>`);
+
+  const res = await fetch("/api/ask", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message }),
+  });
+  const data = await res.json();
+
+  if (!data.translated) {
+    addMessage("agent", `<div class="bubble">I couldn't match that to anything I'm able to do.</div>`);
+    return;
+  }
+
+  const { tool, args } = data.translated;
+  const entry = data.entry;
+  addMessage("agent", `<div class="translation">agent understood: ${tool}(${escapeHtml(JSON.stringify(args))})</div>`);
+
+  if (entry.decision === "PENDING_APPROVAL") {
+    addMessage("agent", `<div class="bubble">This exceeds the auto-approval limit — sending to the policy owner for approval.<br>${statusLine(entry)}</div>`);
+  } else if (tool === "get_price") {
+    addMessage("agent", `<div class="bubble">${entry.result.price} ${args.to} per ${args.from}<br>${statusLine(entry)}</div>`);
+  } else if (tool === "swap") {
+    addMessage("agent", `<div class="bubble">Swapped ${entry.result.swapped} ${entry.result.from} → ${entry.result.received} ${entry.result.to}<br>${statusLine(entry)}</div>`);
+  }
+  refreshLedger();
+});
+
+attackBtn.addEventListener("click", async () => {
+  const res = await fetch("/api/attack", { method: "POST" });
+  const { entry } = await res.json();
+  addMessage("agent", `<div class="bubble">⚠️ system event: an unregistered tool call was attempted.<br>❌ blocked — not a permitted action<br>${statusLine(entry)}</div>`);
+  refreshLedger();
+});
+
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// --- approver view ---
+async function refreshApprover() {
+  await Promise.all([refreshPending(), refreshLedger()]);
+}
+
+async function refreshPending() {
+  const res = await fetch("/api/pending");
+  const pending = await res.json();
+  pendingCount.textContent = pending.length;
+  pendingList.innerHTML = "";
+  if (pending.length === 0) {
+    pendingList.innerHTML = `<div class="no-pending">No actions awaiting approval.</div>`;
+    return;
+  }
+  for (const p of pending) {
+    const card = document.createElement("div");
+    card.className = "pending-card";
+    card.innerHTML = `
+      <div>
+        <div class="what">${p.tool}(${escapeHtml(JSON.stringify(p.args))})</div>
+        <div class="meta">tier ${p.tier} · requested ${new Date(p.requestedAt).toLocaleTimeString()}</div>
+      </div>
+      <div class="pending-actions">
+        <button class="approve-btn" data-id="${p.id}" data-approve="true">Approve</button>
+        <button class="reject-btn" data-id="${p.id}" data-approve="false">Reject</button>
+      </div>`;
+    pendingList.appendChild(card);
+  }
+  pendingList.querySelectorAll("button").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      await fetch("/api/resolve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: btn.dataset.id, approved: btn.dataset.approve === "true" }),
+      });
+      refreshApprover();
+    });
+  });
+}
+
+async function refreshLedger() {
+  const res = await fetch("/api/log");
+  const log = await res.json();
+  ledgerBody.innerHTML = "";
+  for (const e of log) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${new Date(e.timestamp).toLocaleTimeString()}</td>
+      <td>${e.tool}</td>
+      <td>${escapeHtml(JSON.stringify(e.args))}</td>
+      <td>${e.tier ?? "—"}</td>
+      <td><span class="status-badge status-${e.decision}">${e.decision}</span></td>
+      <td><a class="tx-link" href="${e.explorerUrl}" target="_blank" rel="noopener">${e.txSignature.slice(0, 8)}… ↗</a></td>`;
+    ledgerBody.appendChild(tr);
+  }
+}
+
+async function loadAgentWallet() {
+  const res = await fetch("/api/agent");
+  const { pubkey } = await res.json();
+  agentWalletEl.textContent = `Agent wallet: ${pubkey}`;
+}
+
+loadAgentWallet();
+refreshLedger();
