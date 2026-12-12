@@ -78,7 +78,13 @@ itself hold the signing key instead of a process-local one.
 ## What's real, not simulated
 
 - **Translation** — Gemini (`gemini-3.8-flash`), function-calling only, no policy knowledge.
-- **Prices & swap outcomes** — live quotes from Jupiter's aggregator (`lite-api.jup.ag`), not a fixed rate.
+- **Prices** — live quotes from Jupiter's aggregator (`lite-api.jup.ag`), not a fixed rate.
+- **Swaps actually execute on devnet** — real SOL leaves the agent's wallet and real
+  **devUSDC** (a devnet SPL token we mint ourselves, since real USDC has no faucet or
+  liquidity on devnet) is really minted or transferred back. Nothing is bookkept in a
+  local file — both balances are read live from the chain. Jupiter has no devnet
+  liquidity, so this is our own minimal counterparty (a treasury wallet) rather than a
+  routed Jupiter swap; the price used is still Jupiter's real mainnet quote.
 - **Policy tiers, approval queue, ledger** — real logic, no mocks.
 - **The ledger itself** — real, signed Solana **devnet** transactions via the Memo program.
 
@@ -89,6 +95,7 @@ npm install
 cp .env.example .env   # add your own GEMINI_API_KEY
 node scripts/setup-wallet.js   # generates the agent's devnet wallet (test-only keys)
 # fund it with devnet SOL (faucet.solana.com, or ask a human to run the faucet form)
+node scripts/setup-token.js    # creates the devUSDC mint + treasury wallet, one time
 node server.js
 ```
 
@@ -99,6 +106,11 @@ of each exists too, for scripting: `node cli/user.js` / `node cli/approver.js`.
 `node scripts/smoke-test.js` exercises every policy path — auto-logged, auto-approved,
 pending → approved, and blocked — against real devnet transactions.
 
+`node scripts/verify.js <tx-signature>` independently re-verifies any ledger entry
+straight from devnet — no trust in this app's backend, just the public chain and the
+agent's known public key. `node scripts/tamper-demo.js <tx-signature>` shows what
+happens if a record is altered after the fact: the signature check fails immediately.
+
 ## Stack
 
 Node.js, `@solana/web3.js`, Solana devnet + Memo program, Gemini API (function calling),
@@ -108,6 +120,5 @@ Jupiter aggregator (live quotes), Express, vanilla JS/CSS frontend.
 
 - Real hardware-attested confidential compute (see above — not usable by anyone yet).
 - Mainnet execution — this is intentionally devnet-only; no real funds ever move.
-- A standalone verifier CLI that re-checks signatures independently of the app (the
-  signature scheme is designed for it — every ledger entry already carries the hash and
-  signature needed — this is the natural next piece to add).
+- A real liquidity-routed swap — Jupiter has no devnet pools, so devUSDC is minted/held
+  by a treasury wallet we control rather than traded against independent liquidity.

@@ -67,8 +67,6 @@ body {
   font-weight: 700;
 }
 
-.portfolio-badge { color: var(--muted); }
-.portfolio-badge .balance { color: var(--purple); }
 
 .view-toggle {
   display: flex;

@@ -1,7 +1,9 @@
 // The tool registry. This is the harness's allowlist — if a tool isn't listed
 // here, it can never be called, no matter what the AI layer asks for.
-// Prices and swap outcomes are real, live quotes from Jupiter's aggregator.
+// Prices are real, live quotes from Jupiter's aggregator; swaps really
+// execute on devnet (real SOL transfers, real devUSDC mint/transfer).
 import { getQuote } from "./jupiter.js";
+import { executeSwap } from "./onchain.js";
 import { readFileSync, existsSync } from "fs";
 
 const LOG_PATH = new URL("../decision-log.json", import.meta.url);
@@ -37,7 +39,8 @@ export const tools = {
     tier: ({ amount }) => (amount >= TIER_1_LIMIT_SOL ? 2 : 1),
     run: async ({ amount, from, to }) => {
       const { outAmount } = await getQuote(from, to, amount);
-      return { swapped: amount, from, to, received: outAmount };
+      const { txSignature, explorerUrl } = await executeSwap({ amount, from, to, receivedAmount: outAmount });
+      return { swapped: amount, from, to, received: outAmount, swapTxSignature: txSignature, swapExplorerUrl: explorerUrl };
     },
     schema: {
       name: "swap",

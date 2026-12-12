@@ -2,6 +2,48 @@
   {
     "tool": "swap",
     "args": {
+      "amount": 0.05,
+      "to": "USDC",
+      "from": "SOL"
+    },
+    "tier": 1,
+    "decision": "AUTO_APPROVED",
+    "result": {
+      "swapped": 0.05,
+      "from": "SOL",
+      "to": "USDC",
+      "received": 2.915008,
+      "swapTxSignature": "4CvfTSbJMadQMPk7fWTsmsuSHP1cLB8GR7pSYybrwiV5i1wVA6KhMFw4XPN1CVpnKPRcsdiHcztyGZvG8DuV3ox4",
+      "swapExplorerUrl": "https://explorer.solana.com/tx/4CvfTSbJMadQMPk7fWTsmsuSHP1cLB8GR7pSYybrwiV5i1wVA6KhMFw4XPN1CVpnKPRcsdiHcztyGZvG8DuV3ox4?cluster=devnet"
+    },
+    "timestamp": "2026-12-12T14:18:24.691Z",
+    "txSignature": "2vkBsQNm4Rik91Nmhx5mmn6LNqiVAH2B2jB8UnDxhkY1Em2D6UgW3ew5wpZu3QfJQR4xbCpbqu5iGPYjhhjXZEr2",
+    "explorerUrl": "https://explorer.solana.com/tx/2vkBsQNm4Rik91Nmhx5mmn6LNqiVAH2B2jB8UnDxhkY1Em2D6UgW3ew5wpZu3QfJQR4xbCpbqu5iGPYjhhjXZEr2?cluster=devnet",
+    "executed": true
+  },
+  {
+    "tool": "swap",
+    "args": {
+      "to": "USDC",
+      "from": "SOL",
+      "amount": 0.2
+    },
+    "tier": 1,
+    "decision": "AUTO_APPROVED",
+    "result": {
+      "swapped": 0.2,
+      "from": "SOL",
+      "to": "USDC",
+      "received": 11.622334
+    },
+    "timestamp": "2026-12-12T14:06:43.478Z",
+    "txSignature": "3ccG1C8ohcN6HjcLP6ehkL1BDa85rnHt7Xn1cnNxrVZMhGghtayxkbcYEiRtk4MtNRvfktbt6TyCxBpCY9c18WeN",
+    "explorerUrl": "https://explorer.solana.com/tx/3ccG1C8ohcN6HjcLP6ehkL1BDa85rnHt7Xn1cnNxrVZMhGghtayxkbcYEiRtk4MtNRvfktbt6TyCxBpCY9c18WeN?cluster=devnet",
+    "executed": true
+  },
+  {
+    "tool": "swap",
+    "args": {
       "from": "SOL",
       "to": "USDC",
       "amount": 0.1

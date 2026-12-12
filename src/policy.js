@@ -5,7 +5,6 @@
 // trusting this file.
 import { tools } from "./tools.js";
 import { recordDecision } from "./ledger.js";
-import { applySwap } from "./portfolio.js";
 import { readFileSync, writeFileSync, existsSync } from "fs";
 
 const QUEUE_PATH = new URL("../pending-approvals.json", import.meta.url);
@@ -46,7 +45,6 @@ export async function handleRequest(toolName, args) {
 
   if (tier <= 1) {
     const result = await tool.run(args);
-    if (toolName === "swap") applySwap({ ...args, received: result.received });
     const decision = tier === 0 ? "AUTO_LOGGED" : "AUTO_APPROVED";
     const record = { tool: toolName, args, tier, decision, result, timestamp: new Date().toISOString() };
     const { txSignature, explorerUrl } = await recordDecision(record);
@@ -89,7 +87,6 @@ export async function resolvePending(id, approved) {
 
   if (approved) {
     const result = await tools[pending.tool].run(pending.args);
-    if (pending.tool === "swap") applySwap({ ...pending.args, received: result.received });
     const record = {
       tool: pending.tool,
       args: pending.args,

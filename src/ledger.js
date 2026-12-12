@@ -13,11 +13,21 @@ import { createHash } from "crypto";
 import nacl from "tweetnacl";
 
 const MEMO_PROGRAM_ID = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
+const COMPUTE_BUDGET_PROGRAM_ID = new PublicKey("ComputeBudget111111111111111111111111111111");
+
+// The Memo program's compute cost scales with memo length; richer records
+// (e.g. a swap's own tx signature) can exceed the default 200k CU budget.
+function computeUnitLimitInstruction(units) {
+  const data = Buffer.alloc(5);
+  data.writeUInt8(2, 0); // SetComputeUnitLimit
+  data.writeUInt32LE(units, 1);
+  return new TransactionInstruction({ programId: COMPUTE_BUDGET_PROGRAM_ID, keys: [], data });
+}
 const WALLET_PATH = new URL("../devnet-wallet.json", import.meta.url);
-const connection = new Connection("https://api.devnet.solana.com", "confirmed");
+export const connection = new Connection("https://api.devnet.solana.com", "confirmed");
 
 let keypairPromise;
-function getKeypair() {
+export function getKeypair() {
   if (!keypairPromise) {
     const secretKey = Uint8Array.from(JSON.parse(readFileSync(WALLET_PATH, "utf8")));
     keypairPromise = Keypair.fromSecretKey(secretKey);
@@ -57,7 +67,7 @@ export async function recordDecision(record) {
     data: Buffer.from(memoText, "utf8"),
   });
 
-  const transaction = new Transaction().add(instruction);
+  const transaction = new Transaction().add(computeUnitLimitInstruction(400_000), instruction);
   transaction.feePayer = keypair.publicKey;
   const { blockhash } = await connection.getLatestBlockhash();
   transaction.recentBlockhash = blockhash;

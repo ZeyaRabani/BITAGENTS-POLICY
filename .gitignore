@@ -1,3 +1,4 @@
 node_modules/
 .env
 devnet-wallet.json
+treasury-wallet.json
