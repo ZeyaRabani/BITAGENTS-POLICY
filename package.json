@@ -7,10 +7,10 @@
     "start": "node --import tsx server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": "",
+  "keywords": ["solana", "confidential-compute", "ai-agents", "verifiable-ai"],
+  "author": "BITAGENTS",
+  "license": "MIT",
+  "description": "A verifiable AI agent harness: real Solana devnet transactions, signed decision logs, and a GCP Confidential Space enclave that proves a location check ran without ever exposing the raw coordinates.",
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
     "@solana/web3.js": "^3.2.1",

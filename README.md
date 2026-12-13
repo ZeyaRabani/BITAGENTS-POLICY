@@ -1,6 +1,10 @@
 # BITAGENTS TicketGate
 
-**Track 3 — Verifiable AI Agents, powered by Solana.** ComputeWorks Hackathon, Dec 12 2026.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Solana](https://img.shields.io/badge/Solana-devnet-9945FF.svg)](https://explorer.solana.com/?cluster=devnet)
+
+**Track 3 — Verifiable AI Agents, powered by Solana.** Built for the ComputeWorks Hackathon
+(Dec 12 2026), now open source under the MIT License for anyone to run, fork, or build on.
 
 **Demo video:** [Loom walkthrough](https://www.loom.com/share/fbf4ed5712b148329a5f50a55ec6bebd)
 
@@ -191,3 +195,14 @@ vanilla JS/CSS frontend.
   box could misclassify; good enough to prove the "real GPS, redacted, signed" pattern.
 - A real liquidity-routed swap for the financial-agent scenario — Jupiter has no devnet
   pools, so devUSDC is minted/held by a treasury wallet we control.
+
+## Contributing
+
+Issues and PRs welcome — the gaps listed above (`What's not built`) are the most useful
+places to start, especially swapping the simulated enclave boundary for the GCP
+Confidential Space deployment end-to-end. Keep devnet-only behavior unless a PR explicitly
+adds mainnet support behind its own flag.
+
+## License
+
+MIT — see [LICENSE](LICENSE). Use it, fork it, ship it.
